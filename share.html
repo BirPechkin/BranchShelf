@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Before you share a ChatGPT answer, read the first line of the export | BranchShelf</title>
+<style>body{margin:0 auto;padding:24px 6vw 64px;max-width:740px;background:#faf9f4;color:#16352f;font:19px/1.65 Georgia,serif}a{color:#106152;text-underline-offset:4px}header,footer{font:600 16px/1.65 system-ui;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-block:1px solid #b6c8c0;padding:16px 0}h1{font:normal clamp(36px,6vw,58px)/1.08 Georgia;letter-spacing:-.03em}h2{font:650 25px/1.25 system-ui;margin-top:1.6em}figure{margin:0}img{max-width:100%;border:1px solid #c7d7cc}figcaption,small{font:14px/1.5 system-ui}pre{background:#16352f;color:#e3f7ea;padding:20px;overflow:auto;border-radius:12px;font-size:15px}p{overflow-wrap:anywhere}footer{margin-top:42px}</style>
+<header><a href="./">⑂ BranchShelf</a><a href="./#demo">Compare sample replies ↗</a></header><main><p><small>By BirPechkin · January 1, 2027</small></p><h1
+id="before-you-share-a-chatgpt-answer-read-the-first-line-of-the-export">Before
+you share a ChatGPT answer, read the first line of the export</h1>
+<p><em>This walkthrough covers BranchShelf, an open-source project from
+my GitHub account. The text was generated with AI and the demo was
+tested in Chrome. The example uses fictional messages.</em></p>
+<p>Suppose a colleague asks for the last SQL query in a long debugging
+chat. You find the right answer, export the conversation and attach the
+file. The query looks fine. Three pages above it, though, is the
+customer email you pasted when you were trying to reproduce the bug.</p>
+<p>Choosing the right ending solves only half the problem. You also need
+to decide where the part worth sharing starts.</p>
+<h2 id="a-small-experiment-with-two-endings">A small experiment with two
+endings</h2>
+<p><a href="./#demo">Open the sample conversation</a>. It asks for a
+quiet afternoon activity. One reply suggests tea and a short story. The
+other suggests drawing a map from memory.</p>
+<p><img src="chat-example.jpg"
+alt="Two answers share the same opening question in BranchShelf" /></p>
+<p>Click <strong>Save .md</strong> in the column with the map. Open the
+downloaded file in a plain text editor. Search for three things.</p>
+<ul>
+<li><strong>memory</strong> should be there. It belongs to the reply you
+selected.</li>
+<li><strong>tea</strong> should be absent. It belongs to the other
+reply.</li>
+<li><strong>quiet</strong> should still be there. It belongs to the
+question both replies share.</li>
+</ul>
+<p>That third result matters. Anything in the common history can travel
+with either answer.</p>
+<h2 id="choose-the-smallest-useful-excerpt">Choose the smallest useful
+excerpt</h2>
+<p>For the SQL example, start a blank document. Copy the query, replace
+real identifiers with fictional examples and include the database
+version if the syntax depends on it. Add a sentence explaining what each
+output row represents. A colleague can now evaluate the query without
+reading the whole debugging session.</p>
+<p>Sometimes the history matters. If you’re handing off a bug
+investigation, the failed attempts might save somebody an afternoon. In
+that case, keep the relevant turns and label the point where the
+hypothesis changed. Check the first prompt, pasted logs and code
+comments for details you didn’t mean to share.</p>
+<h2 id="what-stays-on-your-computer">What stays on your computer</h2>
+<p>BranchShelf reads an extracted conversations JSON file in the
+browser. The <a
+href="https://github.com/BirPechkin/BranchShelf/releases/latest/download/index.html">standalone
+HTML file</a> can run offline. The reader handles text, so an answer
+that depends on a screenshot may lose essential context.</p>
+<p>The exported Markdown preserves the original message text, including
+links and raw HTML. Review it as plain text before rendering or
+forwarding it. Local processing helps you control the input file. You
+still decide what leaves your device.</p>
+<p>For a quick check, close the chat and read only the document you’re
+about to send. Can the recipient tell what the query does? Can they tell
+which customer reported the bug? Ideally the answers are yes and no.</p>
+</main><footer><a href="branches.html">Rebuild a branched chat in JavaScript</a><a href="https://github.com/BirPechkin/BranchShelf/discussions/1">Discuss on GitHub</a></footer></html>

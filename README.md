@@ -4,6 +4,11 @@ Find an earlier reply after regenerating a ChatGPT answer. Search every readable
 
 [**Open BranchShelf**](https://birpechkin.github.io/BranchShelf/) · [Compare sample replies](https://birpechkin.github.io/BranchShelf/#demo) · [Download for offline use](https://github.com/BirPechkin/BranchShelf/releases/latest/download/index.html) · [Send feedback](https://github.com/BirPechkin/BranchShelf/issues/new?template=feedback.md)
 
+## Guides
+
+- [What to check before sharing a ChatGPT answer](https://birpechkin.github.io/BranchShelf/share.html)
+- [Rebuild a branched conversation in JavaScript](https://birpechkin.github.io/BranchShelf/branches.html)
+
 ## New in 0.2.0
 
 Choose English, Deutsch, Español, Français, Italiano, Português, Polski, Türkçe, Русский, 日本語, 한국어 or 简体中文. English is the default. Changing the interface language leaves your archive untouched. Use ◐ to toggle dark mode.

@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rebuilding a branched chat in JavaScript without copying every conversation | BranchShelf</title>
+<style>body{margin:0 auto;padding:24px 6vw 64px;max-width:740px;background:#faf9f4;color:#16352f;font:19px/1.65 Georgia,serif}a{color:#106152;text-underline-offset:4px}header,footer{font:600 16px/1.65 system-ui;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-block:1px solid #b6c8c0;padding:16px 0}h1{font:normal clamp(36px,6vw,58px)/1.08 Georgia;letter-spacing:-.03em}h2{font:650 25px/1.25 system-ui;margin-top:1.6em}figure{margin:0}img{max-width:100%;border:1px solid #c7d7cc}figcaption,small{font:14px/1.5 system-ui}pre{background:#16352f;color:#e3f7ea;padding:20px;overflow:auto;border-radius:12px;font-size:15px}p{overflow-wrap:anywhere}footer{margin-top:42px}</style>
+<header><a href="./">⑂ BranchShelf</a><a href="./#demo">Compare sample replies ↗</a></header><main><p><small>By BirPechkin · January 1, 2027</small></p><h1
+id="rebuilding-a-branched-chat-in-javascript-without-copying-every-conversation">Rebuilding
+a branched chat in JavaScript without copying every conversation</h1>
+<p>A regenerated reply can have the same parent as the answer it
+replaced. Sort both replies by timestamp and you get a plausible-looking
+transcript in which the assistant answered twice. That transcript may
+never have existed on screen.</p>
+<p>A narrower question is easier to answer correctly. Given an endpoint,
+which messages led to it?</p>
+<h2 id="start-with-a-counterexample">Start with a counterexample</h2>
+<p>This small fixture uses the parent pointers found in some ChatGPT
+conversation exports. The message payload is simplified to a string so
+the traversal is easy to test.</p>
+<pre class="js"><code>const nodes = new Map([
+  [&quot;q&quot;, { parent: null, text: &quot;Choose an afternoon activity&quot; }],
+  [&quot;a&quot;, { parent: &quot;q&quot;, text: &quot;Read a story&quot; }],
+  [&quot;b&quot;, { parent: &quot;q&quot;, text: &quot;Draw a map&quot; }],
+  [&quot;c&quot;, { parent: &quot;b&quot;, text: &quot;Which neighbourhood?&quot; }]
+]);</code></pre>
+<p>The path ending at <code>c</code> should contain the question, the
+map suggestion and the follow-up. The story belongs to a sibling branch.
+Walking backwards makes that distinction automatic.</p>
+<h2 id="follow-one-parent-at-a-time">Follow one parent at a time</h2>
+<pre class="js"><code>function pathTo(nodes, end) {
+  const seen = new Set();
+  const path = [];
+  let id = end;
+  while (id != null) {
+    if (seen.has(id)) throw new Error(&quot;Cycle&quot;);
+    if (!nodes.has(id)) throw new Error(&quot;Missing parent&quot;);
+    seen.add(id);
+    const node = nodes.get(id);
+    if (typeof node.text === &quot;string&quot;) path.push(node.text);
+    id = node.parent;
+  }
+  return path.reverse();
+}</code></pre>
+<p>A missing parent and a normal root need different treatment. Silently
+terminating at a missing parent would make a partial transcript look
+complete. A node without displayable text is different again. It can
+still connect two visible messages, so keep following its parent.</p>
+<h2 id="test-what-should-be-missing">Test what should be missing</h2>
+<p>Save all three snippets in order in a file named
+<code>branch.cjs</code> and run <code>node branch.cjs</code>. These
+checks use only Node’s built-in assertion library.</p>
+<pre class="js"><code>const assert = require(&quot;node:assert/strict&quot;);
+assert.deepEqual(pathTo(nodes, &quot;c&quot;), [
+  &quot;Choose an afternoon activity&quot;, &quot;Draw a map&quot;, &quot;Which neighbourhood?&quot;
+]);
+assert.equal(pathTo(nodes, &quot;a&quot;).includes(&quot;Draw a map&quot;), false);
+nodes.set(&quot;hidden&quot;, { parent: &quot;a&quot; });
+assert.deepEqual(pathTo(nodes, &quot;hidden&quot;), pathTo(nodes, &quot;a&quot;));
+nodes.set(&quot;broken&quot;, { parent: &quot;unknown&quot; });
+assert.throws(() =&gt; pathTo(nodes, &quot;broken&quot;), /Missing parent/);
+nodes.set(&quot;loop&quot;, { parent: &quot;loop&quot; });
+assert.throws(() =&gt; pathTo(nodes, &quot;loop&quot;), /Cycle/);</code></pre>
+<h2 id="where-this-approach-gets-expensive">Where this approach gets
+expensive</h2>
+<p>For a path of depth <em>d</em>, traversal takes O(d) time and O(d)
+temporary space with typical map and set operations. A long common
+prefix changes the cost of searching every branch. With 100 endpoints
+sharing 500 ancestors, a naive search can revisit those ancestors 50,000
+times.</p>
+<p>One option is to scan each node’s text once per query, cache matches
+by ID, then propagate a match flag down to each child. That needs a
+child index and extra memory. For a reader that usually displays one
+path, reconstructing branches on demand remains a useful starting
+point.</p>
+<p>The <a
+href="https://github.com/BirPechkin/BranchShelf/blob/main/index.html">BranchShelf
+source</a> shows a variation used in a browser. It reads text parts
+separately from the graph and skips broken paths instead of letting one
+error abort the entire import. A future improvement would be to report
+the number of skipped paths.</p>
+<p><em>AI generated this article. The example passed all five assertions
+in Node.js. BranchShelf is hosted on my GitHub account. The example is a
+simplified teaching fixture, not a specification for every export
+format.</em></p>
+</main><footer><a href="share.html">Read before sharing a chat</a><a href="https://github.com/BirPechkin/BranchShelf/discussions/1">Discuss on GitHub</a></footer></html>
