@@ -4,7 +4,7 @@ Find an earlier reply after regenerating a ChatGPT answer. Search every readable
 
 ## Try it in a minute
 
-Download index.html, open it locally in a modern browser and click **Try demo**. Search for **memory** to recover the alternate reply. Clear the query to switch between both paths. **Save .md** includes the shared prompt and the selected replies.
+[Open BranchShelf](https://birpechkin.github.io/BranchShelf/) or [download index.html](https://github.com/BirPechkin/BranchShelf/releases/download/v0.1.0/index.html) and open it locally. Click **Try demo**. Search for **memory** to recover the alternate reply. Clear the query to switch between both paths. **Save .md** includes the shared prompt and the selected replies.
 
 For your own data, unzip your export and open one conversations JSON file at a time. Processing happens in memory. Close the tab to clear the view. No account, server or build step is required.
 
@@ -17,6 +17,8 @@ Images, tools, system messages and hidden messages are omitted. Missing parents 
 Review downloaded Markdown before sharing or rendering it. It keeps original text, including private data, links and raw HTML.
 
 ## Contribute
+
+Maintained by [BirPechkin](https://github.com/BirPechkin). [Report a bug](https://github.com/BirPechkin/BranchShelf/issues/new) or suggest an improvement. If you have an export that fails, share only the structure with invented text.
 
 Run node check.cjs for logic checks. For browser tests install Python Playwright, run playwright install chromium and then python test.py from this directory. Report issues with browser version, steps, expected behavior and a small fictional sample. Never attach personal archives.
 
