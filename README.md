@@ -2,11 +2,21 @@
 
 Find an earlier reply after regenerating a ChatGPT answer. Search every readable branch in an exported conversation and save the path you want as Markdown.
 
-## Try it in a minute
+[**Open BranchShelf**](https://birpechkin.github.io/BranchShelf/) · [Download for offline use](https://github.com/BirPechkin/BranchShelf/releases/download/v0.1.0/index.html) · [Send feedback](https://github.com/BirPechkin/BranchShelf/issues/new?template=feedback.md)
 
-[Open BranchShelf](https://birpechkin.github.io/BranchShelf/) or [download index.html](https://github.com/BirPechkin/BranchShelf/releases/download/v0.1.0/index.html) and open it locally. Click **Try demo**. Search for **memory** to recover the alternate reply. Clear the query to switch between both paths. **Save .md** includes the shared prompt and the selected replies.
+## Find the missing answer in 30 seconds
 
-For your own data, unzip your export and open one conversations JSON file at a time. Processing happens in memory. Close the tab to clear the view. No account, server or build step is required.
+1. Open BranchShelf and click **Try demo**. The current reply suggests tea and a short story.
+2. Search for `memory`. The same prompt now shows an earlier suggestion to draw a map.
+3. Clear the search to switch between both branches. Click **Save .md** to keep just the selected conversation path.
+
+| Current reply | Search result for `memory` |
+| --- | --- |
+| ![Current branch with the suggestion to read a short story](demo-current.jpg) | ![Alternate branch with the suggestion to draw a map from memory](demo-search.jpg) |
+
+## Read your own archive
+
+For offline use, download the HTML file above and open it in your browser. Select **Open JSON** and choose one conversations JSON file from your unzipped ChatGPT export. The reader processes the file in browser memory. Close the tab to clear the view.
 
 ## Scope and privacy
 
@@ -18,7 +28,7 @@ Review downloaded Markdown before sharing or rendering it. It keeps original tex
 
 ## Contribute
 
-Maintained by [BirPechkin](https://github.com/BirPechkin). [Report a bug](https://github.com/BirPechkin/BranchShelf/issues/new) or suggest an improvement. If you have an export that fails, share only the structure with invented text.
+Maintained by [BirPechkin](https://github.com/BirPechkin). [Report a bug](https://github.com/BirPechkin/BranchShelf/issues/new?template=feedback.md) or suggest an improvement. If you have an export that fails, share only the structure with invented text.
 
 Run node check.cjs for logic checks. For browser tests install Python Playwright, run playwright install chromium and then python test.py from this directory. Report issues with browser version, steps, expected behavior and a small fictional sample. Never attach personal archives.
 
