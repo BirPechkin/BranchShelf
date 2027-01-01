@@ -1,0 +1,5 @@
+*.json
+*.zip
+*.md
+!README.md
+__pycache__/

@@ -1,0 +1,106 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>BranchShelf · Offline chat reader</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1120px;padding:4vw;background:#f6f5ee;color:#182f2c;font:16px/1.55 system-ui}
+header,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}strong{font-size:21px;margin-right:auto}
+button,input,select{font:inherit;border:1px solid #ccd5ce;padding:10px 15px;border-radius:10px;background:white;color:inherit;max-width:100%}button,select{cursor:pointer}button:hover,button.active{background:#d7eae0}button.primary{background:#165949;color:white}
+h1{font:normal clamp(40px,6vw,78px)/1.07 Georgia;letter-spacing:-.04em;margin:28px 0}
+section{margin:8vh 0;background:#e0ecdf;padding:5vw;border-radius:24px}small,b{font: bold 12px monospace;text-transform:uppercase;letter-spacing:.08em;color:#306454}
+main{display:grid;grid-template-columns:29% 1fr;gap:28px}aside{max-height:73vh;overflow:auto}aside button,input{width:100%;margin-bottom:7px;text-align:left}article{min-width:0}article p{white-space:pre-wrap;background:white;padding:20px;border-radius:14px;margin:6px 0 22px}article p.user{background:#deebe2}
+body{overflow-wrap:anywhere}[hidden]{display:none}h2{margin-top:0}nav{margin-bottom:24px}
+@media(max-width:680px){main{display:block}aside{max-height:200px;margin-bottom:24px}}
+</style>
+<header><strong>⑂ BranchShelf</strong><button id="sample">Try demo</button><button class="primary" id="openFile">Open JSON</button><input id="file" type="file" accept=".json" hidden></header>
+<p role="status" id="status"></p>
+<section id="intro"><small>Offline reader / 0.1.0</small><h1>Find the answer<br>you branched away from.</h1>Open a conversations JSON file from your extracted ChatGPT archive.<br>Search across replies, switch branches and save one path as Markdown.
+<p><small>No uploads · No account · Text only</small></p></section>
+<main hidden id="reader"><aside><input type="search" placeholder="Search all branches" aria-label="Search all branches" id="search"><div id="list"></div></aside><article id="view"></article></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function element(tag,text,cls=''){
+ const e=document.createElement(tag);e.textContent=text;e.className=cls;return e;
+}
+function parse(chat){
+ const nodes=new Map(Object.entries(chat?.mapping||{})), parents=new Set(), messages=new Map();
+ for(const [id,n] of nodes){
+  if(n?.parent!=null)parents.add(n.parent);
+  const m=n?.message, role=m?.author?.role, parts=m?.content?.parts;
+  if(['user','assistant'].includes(role)&&!m.metadata?.is_visually_hidden_from_conversation&&Array.isArray(parts)){
+   const body=parts.filter(s=>typeof s==='string').join('\n');
+   if(body.trim())messages.set(id,{role,body});
+  }
+ }
+ const ends=[...nodes.keys()].filter(k=>!parents.has(k));
+ function path(id){
+  const seen=new Set(), result=[];
+  while(id!=null){
+   if(seen.has(id)||!nodes.has(id))return [];
+   seen.add(id);
+   if(messages.has(id))result.push(messages.get(id));
+   id=nodes.get(id)?.parent;
+  }
+  return result.reverse();
+ }
+ const branches=ends.filter(k=>path(k).length);
+ if(!branches.length)return null;
+ return {title:String(chat.title||'Untitled'),branches,path,current:chat.current_node};
+}
+let chats=[], ticket=0;
+function load(data){
+ const parsed=(Array.isArray(data)?data:[data]).map(parse).filter(Boolean);
+ if(!parsed.length)throw Error('No readable conversations');
+ chats=parsed;$('intro').hidden=true;$('reader').hidden=false;$('search').value='';
+ $('status').textContent=chats.length+' readable chats · Text only · Review before sharing';
+ render();
+}
+function render(){
+ const q=$('search').value.trim().toLowerCase(),list=$('list'),view=$('view');
+ list.replaceChildren();view.textContent='No matches';
+ for(const c of chats){
+  const matches=c.title.toLowerCase().includes(q)?c.branches:c.branches.filter(k=>c.path(k).some(m=>m.body.toLowerCase().includes(q)));
+  if(!matches.length)continue;
+  const btn=element('button',c.title+' · '+matches.length);
+  list.append(btn);
+  btn.onclick=()=>{
+   list.querySelector('.active')?.classList.remove('active');btn.className='active';
+   const nav=element('nav',''), select=element('select',''),save=element('button','Save .md','primary'),body=element('div','');
+   select.setAttribute('aria-label','Conversation branch');
+   c.branches.forEach((k,i)=>{
+    if(matches.includes(k))select.add(new Option('Branch '+(i+1)+(k===c.current?' · current':''),k));
+   });
+   if(matches.includes(c.current))select.value=c.current;
+   nav.append(select,save);view.replaceChildren(element('h2',c.title),nav,body);
+   select.onchange=()=>{
+    body.replaceChildren();
+    for(const m of c.path(select.value))body.append(element('b',m.role),element('p',m.body,m.role));
+   };
+   select.onchange();
+   save.onclick=()=>{
+    const md=['# '+c.title,...c.path(select.value).map(m=>'## '+m.role+'\n\n'+m.body)].join('\n\n');
+    const a=element('a','');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));
+    a.download='branch-'+(c.branches.indexOf(select.value)+1)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+   };
+  };
+  if(list.children.length===1)btn.click();
+ }
+}
+$('search').oninput=render;
+$('openFile').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const t=++ticket;e.target.value='';
+ try{const s=await f.text();if(t===ticket)load(JSON.parse(s));}
+ catch{if(t===ticket)$('status').textContent='Cannot read this file. Choose an extracted conversations JSON. Previous results unchanged.';}
+};
+$('sample').onclick=()=>{
+ ticket++;
+ const node=(parent,role,s)=>({parent,message:{author:{role},content:{parts:[s]}}});
+ load([{title:'A rainy afternoon',current_node:'c',mapping:{
+ a:node(null,'user','Suggest a quiet afternoon activity.'),
+ b:node('a','assistant','Draw a map of your neighbourhood from memory.'),
+ c:node('a','assistant','Make tea and read a short story by the window.')}}]);
+};
+</script></html>
