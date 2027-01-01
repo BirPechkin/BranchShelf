@@ -2,7 +2,7 @@
 
 Find an earlier reply after regenerating a ChatGPT answer. Search every readable branch in an exported conversation and save the path you want as Markdown.
 
-[**Open BranchShelf**](https://birpechkin.github.io/BranchShelf/) · [Download for offline use](https://github.com/BirPechkin/BranchShelf/releases/latest/download/index.html) · [Send feedback](https://github.com/BirPechkin/BranchShelf/issues/new?template=feedback.md)
+[**Open BranchShelf**](https://birpechkin.github.io/BranchShelf/) · [Compare sample replies](https://birpechkin.github.io/BranchShelf/#demo) · [Download for offline use](https://github.com/BirPechkin/BranchShelf/releases/latest/download/index.html) · [Send feedback](https://github.com/BirPechkin/BranchShelf/issues/new?template=feedback.md)
 
 ## New in 0.2.0
 

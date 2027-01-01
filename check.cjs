@@ -43,3 +43,11 @@ $('code').checked=true;$('search').value='console.log';$('code').onchange();
 assert.match(body(),/console.log/);
 $('search').value='memory';$('search').oninput();assert.equal($('list').children.length,0);
 console.log('12 locales, comparison and fenced code search passed');
+elements.clear();
+new Function('document','Option','location',script)(document,Option,{hash:'#demo'});
+assert.equal(panels().length,2);
+$('file').onchange({target:{files:[{text:async()=>'{'}]}}).then(()=>{
+ assert.equal($('status').textContent,'Cannot read this JSON');
+ assert.equal(panels().length,2);
+ console.log('Demo link and invalid import recovery passed');
+});

@@ -19,11 +19,13 @@ body{overflow-wrap:anywhere}[hidden]{display:none}h2{margin-top:0}nav{margin-bot
 #code{width:auto}label{display:block;margin:6px 0 15px}
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(max-width:850px){main,.pair{display:block}aside{max-height:230px;margin-bottom:18px}header{gap:7px}strong{width:100%}button,select{padding:9px}section{margin:4vh 0}article p{padding:14px}nav{gap:8px}.pair>div+div{border-top:2px solid #72988c;padding-top:12px}}
+footer{margin-top:24px;display:flex;gap:20px;flex-wrap:wrap}footer a{color:inherit;text-underline-offset:4px}
 </style>
 <header><strong>⑂ BranchShelf</strong><select id="lang"></select><button id="theme" aria-pressed="false">◐</button><button id="sample"></button><button class="primary" id="openFile"></button><input id="file" type="file" accept=".json" hidden></header>
 <p role="status" id="status"></p>
 <section id="intro"><small>BranchShelf / 0.2.0</small><h1 id="headline"></h1><p id="subtitle"></p><small id="local"></small></section>
 <main hidden id="reader"><aside><input type="search" id="search"><label><input id="code" type="checkbox"> <span id="codeLabel"></span></label><div id="list"></div></aside><article id="view"></article></main>
+<footer><a href="https://github.com/BirPechkin/BranchShelf" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a id="feedback" href="https://github.com/BirPechkin/BranchShelf/discussions/1" target="_blank" rel="noopener noreferrer"></a></footer>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -310,6 +312,7 @@ function translate(){
  const lang=$('lang').value;
  t=locales[lang];
  document.documentElement.lang=lang;
+ $('feedback').textContent=({en:'Give feedback',de:'Feedback geben',es:'Enviar comentarios',fr:'Donner votre avis',it:'Invia feedback',pt:'Enviar opinião',pl:'Prześlij opinię',tr:'Geri bildirim',ru:'Оставить отзыв',ja:'フィードバック',ko:'의견 보내기',zh:'反馈意见'})[lang]+' ↗';
  document.title='BranchShelf · '+t[4];
  for(const [id,index] of Object.entries({sample:2,openFile:3,headline:4,subtitle:5,local:6,codeLabel:8}))$(id).textContent=t[index];
  for(const [id,index] of Object.entries({lang:19,theme:18,search:7}))$(id).setAttribute('aria-label',t[index]);
@@ -414,9 +417,9 @@ $('search').oninput=render;
 $('openFile').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
- const t=++ticket;e.target.value='';
- try{const s=await f.text();if(t===ticket)load(JSON.parse(s));}
- catch{if(t===ticket)$('status').textContent=t[16];}
+ const request=++ticket;e.target.value='';
+ try{const s=await f.text();if(request===ticket)load(JSON.parse(s));}
+ catch{if(request===ticket)$('status').textContent=t[16];}
 };
 $('sample').onclick=()=>{
  ticket++;
@@ -426,4 +429,9 @@ $('sample').onclick=()=>{
  b:node('a','assistant','Draw a map of your neighbourhood from memory.'),
  c:node('a','assistant','Make tea and read a short story by the window.')}},{title:'JavaScript',current_node:'b',mapping:{a:node(null,'user','JavaScript · 2 + 2'),b:node('a','assistant','```js\nconsole.log(2 + 2);\n```')}}]);
 };
+if(typeof location!=='undefined' && location.hash==='#demo'){
+ $('sample').click();
+ secondBranch='b';
+ render();
+}
 </script></html>
