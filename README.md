@@ -1,14 +1,24 @@
-# BranchShelf 0.1.0
+# BranchShelf 0.2.0
 
 Find an earlier reply after regenerating a ChatGPT answer. Search every readable branch in an exported conversation and save the path you want as Markdown.
 
-[**Open BranchShelf**](https://birpechkin.github.io/BranchShelf/) · [Download for offline use](https://github.com/BirPechkin/BranchShelf/releases/download/v0.1.0/index.html) · [Send feedback](https://github.com/BirPechkin/BranchShelf/issues/new?template=feedback.md)
+[**Open BranchShelf**](https://birpechkin.github.io/BranchShelf/) · [Download for offline use](https://github.com/BirPechkin/BranchShelf/releases/latest/download/index.html) · [Send feedback](https://github.com/BirPechkin/BranchShelf/issues/new?template=feedback.md)
+
+## New in 0.2.0
+
+Choose English, Deutsch, Español, Français, Italiano, Português, Polski, Türkçe, Русский, 日本語, 한국어 or 简体中文. English is the default. Changing the interface language leaves your archive untouched. Use ◐ to toggle dark mode.
+
+Choose **Compare** to open a second branch of the same chat, including a branch outside the search results. Each column has its own download button. On narrow screens the two paths stack vertically.
+
+Try **Code only** with `console.log` in the demo. This filter searches complete Markdown code blocks fenced by triple backticks at the start of a line. Results include the surrounding conversation. Inline code and indented fences are excluded.
 
 ## Find the missing answer in 30 seconds
 
 1. Open BranchShelf and click **Try demo**. The current reply suggests tea and a short story.
 2. Search for `memory`. The same prompt now shows an earlier suggestion to draw a map.
 3. Clear the search to switch between both branches. Click **Save .md** to keep just the selected conversation path.
+
+Screenshots from version 0.1.0
 
 | Current reply | Search result for `memory` |
 | --- | --- |

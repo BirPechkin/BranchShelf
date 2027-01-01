@@ -8,17 +8,17 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     p.goto(pathlib.Path("index.html").resolve().as_uri())
     p.click("#sample")
     assert "tea" in p.inner_text("article")
-    p.select_option("select", "b")
+    p.select_option("article select:first-child", "b")
     assert "map" in p.inner_text("article")
     p.fill("#search","MEMORY")
-    assert p.locator("option").count() == 1
+    assert p.locator("article select:first-child option").count() == 1
     with p.expect_download() as download:
         p.click("nav button")
     path = pathlib.Path(tmp)/"out.md"
     download.value.save_as(path)
     assert "map" in path.read_text() and "tea" not in path.read_text()
     p.set_input_files("#file",dict(name="bad.json",mimeType="application/json",buffer=b'{}'))
-    p.wait_for_selector("text=Cannot read this file")
+    p.wait_for_selector("text=Cannot read this JSON")
     p.set_input_files("#file",dict(name="sample.json",mimeType="application/json",buffer=b'[{"mapping":{"a":{"message":{"author":{"role":"user"},"content":{"parts":["<img>"]}}}}}]'))
     p.wait_for_selector("article p")
     p.wait_for_function("document.querySelector('article p').textContent === '<img>'")

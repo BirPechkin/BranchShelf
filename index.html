@@ -11,15 +11,317 @@ section{margin:8vh 0;background:#e0ecdf;padding:5vw;border-radius:24px}small,b{f
 main{display:grid;grid-template-columns:29% 1fr;gap:28px}aside{max-height:73vh;overflow:auto}aside button,input{width:100%;margin-bottom:7px;text-align:left}article{min-width:0}article p{white-space:pre-wrap;background:white;padding:20px;border-radius:14px;margin:6px 0 22px}article p.user{background:#deebe2}
 body{overflow-wrap:anywhere}[hidden]{display:none}h2{margin-top:0}nav{margin-bottom:24px}
 @media(max-width:680px){main{display:block}aside{max-height:200px;margin-bottom:24px}}
+.dark{background:#102320;color:#edf6ed;color-scheme:dark}
+.dark section,.dark button:hover,.dark button.active,.dark article p.user{background:#24483f}
+.dark button,.dark select,.dark input,.dark article p{background:#19352e;border-color:#487166}
+.dark b,.dark small{color:#92dbc4}
+.dark .primary{background:#97e6c6;color:#15332b}
+#code{width:auto}label{display:block;margin:6px 0 15px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:850px){main,.pair{display:block}aside{max-height:230px;margin-bottom:18px}header{gap:7px}strong{width:100%}button,select{padding:9px}section{margin:4vh 0}article p{padding:14px}nav{gap:8px}.pair>div+div{border-top:2px solid #72988c;padding-top:12px}}
 </style>
-<header><strong>⑂ BranchShelf</strong><button id="sample">Try demo</button><button class="primary" id="openFile">Open JSON</button><input id="file" type="file" accept=".json" hidden></header>
+<header><strong>⑂ BranchShelf</strong><select id="lang"></select><button id="theme" aria-pressed="false">◐</button><button id="sample"></button><button class="primary" id="openFile"></button><input id="file" type="file" accept=".json" hidden></header>
 <p role="status" id="status"></p>
-<section id="intro"><small>Offline reader / 0.1.0</small><h1>Find the answer<br>you branched away from.</h1>Open a conversations JSON file from your extracted ChatGPT archive.<br>Search across replies, switch branches and save one path as Markdown.
-<p><small>No uploads · No account · Text only</small></p></section>
-<main hidden id="reader"><aside><input type="search" placeholder="Search all branches" aria-label="Search all branches" id="search"><div id="list"></div></aside><article id="view"></article></main>
+<section id="intro"><small>BranchShelf / 0.2.0</small><h1 id="headline"></h1><p id="subtitle"></p><small id="local"></small></section>
+<main hidden id="reader"><aside><input type="search" id="search"><label><input id="code" type="checkbox"> <span id="codeLabel"></span></label><div id="list"></div></aside><article id="view"></article></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+const locales={
+ "en": [
+  "en",
+  "English",
+  "Try demo",
+  "Open JSON",
+  "Find your earlier answers.",
+  "Open a ChatGPT export, compare replies and save a branch as Markdown.",
+  "Local only · Text only",
+  "Search all branches",
+  "Code only",
+  "Compare",
+  "Branch",
+  "current",
+  "Save .md",
+  "No matches",
+  "User",
+  "Assistant",
+  "Cannot read this JSON",
+  "Chats",
+  "Theme",
+  "Language",
+  "Untitled"
+ ],
+ "de": [
+  "de",
+  "Deutsch",
+  "Demo testen",
+  "JSON öffnen",
+  "Finde frühere Antworten.",
+  "Öffne einen ChatGPT-Export, vergleiche Antworten und speichere einen Zweig als Markdown.",
+  "Nur lokal · Nur Text",
+  "Alle Zweige durchsuchen",
+  "Nur Code",
+  "Vergleichen",
+  "Zweig",
+  "aktuell",
+  ".md speichern",
+  "Keine Treffer",
+  "Nutzer",
+  "Assistent",
+  "JSON nicht lesbar",
+  "Chats",
+  "Design",
+  "Sprache",
+  "Ohne Titel"
+ ],
+ "es": [
+  "es",
+  "Español",
+  "Probar demo",
+  "Abrir JSON",
+  "Recupera respuestas anteriores.",
+  "Abre una exportación de ChatGPT, compara respuestas y guarda una rama en Markdown.",
+  "Solo local · Solo texto",
+  "Buscar en todas las ramas",
+  "Solo código",
+  "Comparar",
+  "Rama",
+  "actual",
+  "Guardar .md",
+  "Sin resultados",
+  "Usuario",
+  "Asistente",
+  "No se pudo leer el JSON",
+  "Chats",
+  "Tema",
+  "Idioma",
+  "Sin título"
+ ],
+ "fr": [
+  "fr",
+  "Français",
+  "Voir la démo",
+  "Ouvrir JSON",
+  "Retrouvez vos anciennes réponses.",
+  "Ouvrez un export ChatGPT, comparez les réponses et enregistrez une branche en Markdown.",
+  "En local · Texte seul",
+  "Rechercher dans les branches",
+  "Code seul",
+  "Comparer",
+  "Branche",
+  "actuelle",
+  "Enregistrer .md",
+  "Aucun résultat",
+  "Utilisateur",
+  "Assistant",
+  "JSON illisible",
+  "Discussions",
+  "Thème",
+  "Langue",
+  "Sans titre"
+ ],
+ "it": [
+  "it",
+  "Italiano",
+  "Prova demo",
+  "Apri JSON",
+  "Ritrova le risposte precedenti.",
+  "Apri un’esportazione di ChatGPT, confronta le risposte e salva un ramo in Markdown.",
+  "Solo locale · Solo testo",
+  "Cerca in tutti i rami",
+  "Solo codice",
+  "Confronta",
+  "Ramo",
+  "corrente",
+  "Salva .md",
+  "Nessun risultato",
+  "Utente",
+  "Assistente",
+  "JSON illeggibile",
+  "Chat",
+  "Tema",
+  "Lingua",
+  "Senza titolo"
+ ],
+ "pt": [
+  "pt",
+  "Português",
+  "Ver demonstração",
+  "Abrir JSON",
+  "Encontre respostas anteriores.",
+  "Abra uma exportação do ChatGPT, compare respostas e salve uma ramificação em Markdown.",
+  "Apenas local · Só texto",
+  "Pesquisar em todas as ramificações",
+  "Só código",
+  "Comparar",
+  "Ramificação",
+  "atual",
+  "Salvar .md",
+  "Sem resultados",
+  "Usuário",
+  "Assistente",
+  "Não foi possível ler o JSON",
+  "Conversas",
+  "Tema",
+  "Idioma",
+  "Sem título"
+ ],
+ "pl": [
+  "pl",
+  "Polski",
+  "Wypróbuj demo",
+  "Otwórz JSON",
+  "Znajdź wcześniejsze odpowiedzi.",
+  "Otwórz eksport ChatGPT, porównaj odpowiedzi i zapisz gałąź jako Markdown.",
+  "Lokalnie · Tylko tekst",
+  "Szukaj we wszystkich gałęziach",
+  "Tylko kod",
+  "Porównaj",
+  "Gałąź",
+  "bieżąca",
+  "Zapisz .md",
+  "Brak wyników",
+  "Użytkownik",
+  "Asystent",
+  "Nie można odczytać JSON",
+  "Rozmowy",
+  "Motyw",
+  "Język",
+  "Bez tytułu"
+ ],
+ "tr": [
+  "tr",
+  "Türkçe",
+  "Demoyu dene",
+  "JSON aç",
+  "Önceki yanıtları bul.",
+  "ChatGPT dışa aktarımını aç, yanıtları karşılaştır ve bir dalı Markdown olarak kaydet.",
+  "Yerel · Yalnızca metin",
+  "Tüm dallarda ara",
+  "Yalnızca kod",
+  "Karşılaştır",
+  "Dal",
+  "geçerli",
+  ".md kaydet",
+  "Sonuç yok",
+  "Kullanıcı",
+  "Asistan",
+  "JSON okunamadı",
+  "Sohbetler",
+  "Tema",
+  "Dil",
+  "Başlıksız"
+ ],
+ "ru": [
+  "ru",
+  "Русский",
+  "Демо",
+  "Открыть JSON",
+  "Найди прежние ответы.",
+  "Открой экспорт ChatGPT, сравни ответы и сохрани ветку в Markdown.",
+  "Локально · Только текст",
+  "Поиск по всем веткам",
+  "Только код",
+  "Сравнить",
+  "Ветка",
+  "текущая",
+  "Скачать .md",
+  "Ничего не найдено",
+  "Пользователь",
+  "Ассистент",
+  "Не удалось прочитать JSON",
+  "Чаты",
+  "Тема",
+  "Язык",
+  "Без названия"
+ ],
+ "ja": [
+  "ja",
+  "日本語",
+  "デモを試す",
+  "JSONを開く",
+  "以前の回答を見つける",
+  "ChatGPTのエクスポートを開き、回答を比較して分岐をMarkdownで保存できます。",
+  "端末内のみ · テキストのみ",
+  "すべての分岐を検索",
+  "コードのみ",
+  "比較",
+  "分岐",
+  "現在",
+  ".mdを保存",
+  "該当なし",
+  "ユーザー",
+  "アシスタント",
+  "JSONを読み込めません",
+  "チャット",
+  "テーマ",
+  "言語",
+  "無題"
+ ],
+ "ko": [
+  "ko",
+  "한국어",
+  "데모 보기",
+  "JSON 열기",
+  "이전 답변을 찾아보세요",
+  "ChatGPT 내보내기 파일을 열고 답변을 비교한 뒤 대화 분기를 Markdown으로 저장하세요.",
+  "로컬 처리 · 텍스트 전용",
+  "모든 분기 검색",
+  "코드만",
+  "비교",
+  "분기",
+  "현재",
+  ".md 저장",
+  "검색 결과 없음",
+  "사용자",
+  "어시스턴트",
+  "JSON을 읽을 수 없습니다",
+  "채팅",
+  "테마",
+  "언어",
+  "제목 없음"
+ ],
+ "zh": [
+  "zh",
+  "简体中文",
+  "试用演示",
+  "打开 JSON",
+  "找回之前的回答",
+  "打开 ChatGPT 导出文件，比较回答并将对话分支保存为 Markdown。",
+  "本地处理 · 仅限文本",
+  "搜索所有分支",
+  "仅代码",
+  "比较",
+  "分支",
+  "当前",
+  "保存 .md",
+  "没有结果",
+  "用户",
+  "助手",
+  "无法读取 JSON",
+  "对话",
+  "主题",
+  "语言",
+  "无标题"
+ ]
+};
+let t=locales.en;
+function translate(){
+ const lang=$('lang').value;
+ t=locales[lang];
+ document.documentElement.lang=lang;
+ document.title='BranchShelf · '+t[4];
+ for(const [id,index] of Object.entries({sample:2,openFile:3,headline:4,subtitle:5,local:6,codeLabel:8}))$(id).textContent=t[index];
+ for(const [id,index] of Object.entries({lang:19,theme:18,search:7}))$(id).setAttribute('aria-label',t[index]);
+ $('theme').title=t[18];$('search').placeholder=t[7];
+ $('status').textContent=chats.length?t[17]+' · '+chats.length+' / '+t[6]:'';
+ if(chats.length)render();
+}
+function codeMatches(body,q){
+ const blocks=body.matchAll(/^`{3,}[^\n]*\n([\s\S]*?)^`{3,}[ \t]*\r?$/gm);
+ for(const block of blocks)if(block[1].toLowerCase().includes(q))return true;
+ return false;
+}
 function element(tag,text,cls=''){
  const e=document.createElement(tag);e.textContent=text;e.className=cls;return e;
 }
@@ -46,54 +348,75 @@ function parse(chat){
  }
  const branches=ends.filter(k=>path(k).length);
  if(!branches.length)return null;
- return {title:String(chat.title||'Untitled'),branches,path,current:chat.current_node};
+ return {title:String(chat.title||''),branches,path,current:chat.current_node};
 }
 let chats=[], ticket=0;
 function load(data){
  const parsed=(Array.isArray(data)?data:[data]).map(parse).filter(Boolean);
  if(!parsed.length)throw Error('No readable conversations');
  chats=parsed;$('intro').hidden=true;$('reader').hidden=false;$('search').value='';
- $('status').textContent=chats.length+' readable chats · Text only · Review before sharing';
- render();
+ $('code').checked=false;selectedChat=selectedBranch=secondBranch=null;translate();
 }
+let selectedChat,selectedBranch,secondBranch;
 function render(){
  const q=$('search').value.trim().toLowerCase(),list=$('list'),view=$('view');
- list.replaceChildren();view.textContent='No matches';
+ list.replaceChildren();view.textContent=t[13];
+ const only=$('code').checked;
+ let active;
  for(const c of chats){
-  const matches=c.title.toLowerCase().includes(q)?c.branches:c.branches.filter(k=>c.path(k).some(m=>m.body.toLowerCase().includes(q)));
+  const title=c.title||t[20];
+  const matches=!only&&title.toLowerCase().includes(q)?c.branches:c.branches.filter(k=>c.path(k).some(m=>only?codeMatches(m.body,q):m.body.toLowerCase().includes(q)));
   if(!matches.length)continue;
-  const btn=element('button',c.title+' · '+matches.length);
+  const btn=element('button',title+' · '+matches.length);
   list.append(btn);
   btn.onclick=()=>{
+   if(selectedChat!==c){selectedChat=c;selectedBranch=secondBranch=null}
    list.querySelector('.active')?.classList.remove('active');btn.className='active';
-   const nav=element('nav',''), select=element('select',''),save=element('button','Save .md','primary'),body=element('div','');
-   select.setAttribute('aria-label','Conversation branch');
-   c.branches.forEach((k,i)=>{
-    if(matches.includes(k))select.add(new Option('Branch '+(i+1)+(k===c.current?' · current':''),k));
-   });
-   if(matches.includes(c.current))select.value=c.current;
-   nav.append(select,save);view.replaceChildren(element('h2',c.title),nav,body);
-   select.onchange=()=>{
-    body.replaceChildren();
-    for(const m of c.path(select.value))body.append(element('b',m.role),element('p',m.body,m.role));
-   };
-   select.onchange();
-   save.onclick=()=>{
-    const md=['# '+c.title,...c.path(select.value).map(m=>'## '+m.role+'\n\n'+m.body)].join('\n\n');
-    const a=element('a','');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));
-    a.download='branch-'+(c.branches.indexOf(select.value)+1)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-   };
+   const label=k=>t[10]+' '+(c.branches.indexOf(k)+1)+(k===c.current?' · '+t[11]:'');
+   const panels=element('div','');
+   if(!matches.includes(selectedBranch))selectedBranch=matches.includes(c.current)?c.current:matches[0];
+   if(secondBranch===selectedBranch)secondBranch=null;
+   const nav=element('nav',''), first=element('select',''), second=element('select','');
+   first.setAttribute('aria-label',t[10]);second.setAttribute('aria-label',t[9]);
+   for(const k of matches)first.add(new Option(label(k),k));
+   first.value=selectedBranch;
+   second.add(new Option(t[9]+'…',''));
+   for(const k of c.branches)if(k!==selectedBranch)second.add(new Option(t[9]+' · '+label(k),k));
+   second.value=secondBranch||'';
+   first.onchange=()=>{selectedBranch=first.value;btn.click()};
+   second.onchange=()=>{secondBranch=second.value||null;btn.click()};
+   nav.append(first);if(c.branches.length>1)nav.append(second);
+   view.replaceChildren(element('h2',title),nav,panels);
+   panels.className=secondBranch?'pair':'';
+   for(const k of [selectedBranch,secondBranch]){
+    if(k==null)continue;
+    const column=element('div',''),bar=element('nav',''),save=element('button',t[12],'primary');
+    bar.append(element('b',label(k)),save);column.append(bar);panels.append(column);
+    const messages=c.path(k);
+    for(const m of messages)column.append(element('b',t[m.role==='user'?14:15]),element('p',m.body,m.role));
+    save.onclick=()=>{
+     const md=['# '+title,...messages.map(m=>'## '+m.role+'\n\n'+m.body)].join('\n\n');
+     const a=element('a','');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));
+     a.download='branch-'+(c.branches.indexOf(k)+1)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    };
+   }
   };
-  if(list.children.length===1)btn.click();
+  if(!active||c===selectedChat)active=btn;
  }
+ active?.click();
 }
+for(const [lang,row] of Object.entries(locales))$('lang').add(new Option(row[1],lang));
+$('lang').onchange=translate;
+$('theme').onclick=()=>$('theme').setAttribute('aria-pressed',String(document.body.classList.toggle('dark')));
+$('code').onchange=render;
+translate();
 $('search').oninput=render;
 $('openFile').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  const t=++ticket;e.target.value='';
  try{const s=await f.text();if(t===ticket)load(JSON.parse(s));}
- catch{if(t===ticket)$('status').textContent='Cannot read this file. Choose an extracted conversations JSON. Previous results unchanged.';}
+ catch{if(t===ticket)$('status').textContent=t[16];}
 };
 $('sample').onclick=()=>{
  ticket++;
@@ -101,6 +424,6 @@ $('sample').onclick=()=>{
  load([{title:'A rainy afternoon',current_node:'c',mapping:{
  a:node(null,'user','Suggest a quiet afternoon activity.'),
  b:node('a','assistant','Draw a map of your neighbourhood from memory.'),
- c:node('a','assistant','Make tea and read a short story by the window.')}}]);
+ c:node('a','assistant','Make tea and read a short story by the window.')}},{title:'JavaScript',current_node:'b',mapping:{a:node(null,'user','JavaScript · 2 + 2'),b:node('a','assistant','```js\nconsole.log(2 + 2);\n```')}}]);
 };
 </script></html>

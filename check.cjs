@@ -10,14 +10,14 @@ class Element{
  click(){this.onclick?.()}
 }
 const elements=new Map();
-const document={createElement:()=>new Element(),getElementById(id){
+const document={documentElement:{},createElement:()=>new Element(),getElementById(id){
  if(!elements.has(id))elements.set(id,new Element());
  return elements.get(id);
 }};
 class Option{constructor(label,value){this.value=value}}
 const {parse,$}=new Function('document','Option',script+';return {parse,$}')(document,Option);
 $('sample').click();
-const body=()=>$('view').children[2].children.at(-1).textContent;
+const body=()=>$('view').children[2].children[0].children.at(-1).textContent;
 assert.match(body(),/tea/);
 $('search').value='MEMORY';$('search').oninput();
 assert.match(body(),/map/);
@@ -27,3 +27,19 @@ const message={author:{role:'assistant'},content:{parts:['Привет',{},'ми
 const c=parse({mapping:{a:{message},b:{parent:'a',message:{...message,metadata:{is_visually_hidden_from_conversation:true}}}}});
 assert.deepEqual(c.path('b'),[{role:'assistant',body:'Привет\nмир'}]);
 console.log('Demo, search, malformed input, Unicode and hidden message checks passed');
+$('search').value='';$('search').oninput();
+const panels=()=>$('view').children[2].children;
+const compare=$('view').children[1].children[1];
+compare.value='c';compare.onchange();
+assert.equal(panels().length,2);
+assert.match(panels()[1].children.at(-1).textContent,/tea/);
+for(const option of $('lang').children){
+ $('lang').value=option.value;$('lang').onchange();
+ assert.ok($('headline').textContent);
+ assert.equal(panels().length,2);
+}
+assert.equal($('lang').children.length,12);
+$('code').checked=true;$('search').value='console.log';$('code').onchange();
+assert.match(body(),/console.log/);
+$('search').value='memory';$('search').oninput();assert.equal($('list').children.length,0);
+console.log('12 locales, comparison and fenced code search passed');
