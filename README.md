@@ -1,8 +1,12 @@
-# BranchShelf 0.5.0
+# BranchShelf 0.5.1
 
 Find an earlier reply after regenerating a ChatGPT answer. Search every readable branch in an exported conversation and save the path you want as Markdown.
 
 [**Open BranchShelf**](https://birpechkin.github.io/BranchShelf/) · [Compare sample replies](https://birpechkin.github.io/BranchShelf/#demo) · [Download for offline use](https://github.com/BirPechkin/BranchShelf/releases/latest/download/index.html) · [Send feedback](https://github.com/BirPechkin/BranchShelf/issues/new?template=feedback.md)
+
+## Try three examples
+
+On the start screen, pick a question to compare alternate replies, find `console.log` in an earlier answer or select a conversation path for Markdown export. Each example uses fictional data. Choose **Close archive** to return to the examples.
 
 ## New in 0.5.0
 

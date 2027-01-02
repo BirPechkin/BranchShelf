@@ -82,3 +82,25 @@ assert.equal(counts[2],'39');
  assert.match($('status').textContent,/ZIP/);
  console.log('Invalid ZIP preserves previous totals');
 })();
+invalidJson.then(()=>{ /* scenarios use a separate page */
+ const nodes=new Map();
+ const page={...document,getElementById(id){if(!nodes.has(id))nodes.set(id,new Element());return nodes.get(id)}};
+ const find=new Function('document','Option',script+';return $')(page,Option);
+ for(const opt of find('lang').children){
+  find('lang').value=opt.value;find('lang').onchange();
+  assert.equal(find('cards').children.length,3);
+  for(let i=0;i<3;i++){
+   const card=find('cards').children[i];
+   assert.ok(card.children.every(e=>e.textContent));
+   card.click();
+   assert.equal(find('examples').hidden,true);
+   const cols=find('view').children[2].children;
+   assert.equal(cols.length,i===0?2:1);
+   if(i===1)assert.match(cols[0].children.at(-1).textContent,/console.log/);
+   if(i===2)assert.equal(find('view').children[1].children[0].value,'b');
+   find('close').click();
+   assert.equal(find('examples').hidden,false);
+  }
+ }
+ console.log('Three interactive examples passed in all 12 languages');
+});

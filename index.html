@@ -43,13 +43,21 @@ article nav small{flex-basis:100%;text-transform:none;letter-spacing:normal;font
 .pair nav b{width:100%}
 section{margin:4vh 0}section p{max-width:60ch}
 @media(max-width:680px){#steps{display:grid}header strong{width:100%}#start button{width:100%}#stats strong{font-size:24px}#stats div{padding:10px}#mode{gap:8px}}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+#cards button{display:flex;flex-direction:column;gap:12px;padding:22px;text-align:left;background:transparent;border-radius:18px}
+#cards strong{font:600 19px/1.3 system-ui;margin:0}
+#cards span{opacity:.9;padding-bottom:8px}
+#cards b{margin-top:auto;text-transform:none;font:600 14px system-ui;letter-spacing:0}
+#cards button:hover,#cards button:focus-visible{border-color:currentColor;background:#579c801a}
+#when{font:normal clamp(26px,4vw,36px) Georgia}
+@media(max-width:800px){#cards{grid-template-columns:1fr}#cards button{padding:16px;gap:6px}}
 </style>
 <header><strong>⑂ BranchShelf</strong><select id="lang"></select><button id="theme" aria-pressed="false">◐</button><button id="sample"></button><button class="primary" id="openFile"></button><input id="file" type="file" accept=".json,.zip" hidden></header>
 <p role="status" id="status"></p>
-<section id="intro"><small>BranchShelf / 0.5.0</small><h1 id="headline"></h1><p id="subtitle"></p><ol id="steps"></ol><div id="start"><button class="primary" id="startFile"></button><button id="startDemo"></button></div><p><a id="help" href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data" target="_blank" rel="noopener noreferrer"></a></p><small id="local"></small></section>
+<section id="intro"><small>BranchShelf / 0.5.1</small><h1 id="headline"></h1><p id="subtitle"></p><ol id="steps"></ol><div id="start"><button class="primary" id="startFile"></button><button id="startDemo"></button></div><p><a id="help" href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data" target="_blank" rel="noopener noreferrer"></a></p><small id="local"></small></section><div id="examples" hidden><h2 id="when"></h2><div id="cards"></div></div>
 <div id="mode" hidden><span id="modeLabel"></span><button id="close"></button></div>
 <div id="stats"></div>
-<main hidden id="reader"><aside><input type="search" id="search"><label><input id="code" type="checkbox"> <span id="codeLabel"></span></label><button id="reset" hidden></button><div id="list"></div></aside><article id="view"></article></main>
+<main hidden id="reader"><aside><input type="search" id="search"><label><input id="code" type="checkbox"> <span id="codeLabel"></span></label><button id="reset" hidden></button><div id="list"></div></aside><article id="view" tabindex="-1"></article></main>
 <footer><a href="https://github.com/BirPechkin/BranchShelf" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a id="feedback" href="https://github.com/BirPechkin/BranchShelf/discussions/1" target="_blank" rel="noopener noreferrer"></a></footer>
 <script>
 'use strict';
@@ -583,11 +591,151 @@ const guide={
   "如何导出 ChatGPT 数据"
  ]
 };
+const scenarios={
+ "ru": [
+  "Когда пригодится BranchShelf",
+  "Первый ответ был лучше?",
+  "Если в архиве есть обе версии, открой их рядом и сравни.",
+  "Помнишь строчку кода, но забыл чат?",
+  "Введи фрагмент, например console.log. Поиск по коду найдёт его даже в другом варианте ответа.",
+  "Хочешь сохранить один диалог?",
+  "Выбери нужную версию и скачай её с вопросами в Markdown. Остальные чаты останутся в архиве.",
+  "Попробовать на примере"
+ ],
+ "en": [
+  "When to use BranchShelf",
+  "Was the first answer better?",
+  "If your export includes both replies, open them side by side.",
+  "Remember the code but not the chat?",
+  "Search code blocks for a snippet like console.log, even in alternate replies.",
+  "Need just one conversation?",
+  "Save the version you want with its prompts as Markdown. Other chats stay in the archive.",
+  "Try an example"
+ ],
+ "de": [
+  "Wann hilft BranchShelf?",
+  "War die erste Antwort besser?",
+  "Wenn beide im Export sind, vergleiche sie nebeneinander.",
+  "Code im Kopf, Chat vergessen?",
+  "Suche in Codeblöcken nach console.log, auch in anderen Antworten.",
+  "Nur einen Chat speichern?",
+  "Lade die gewünschte Version mit deinen Fragen als Markdown herunter.",
+  "Beispiel ansehen"
+ ],
+ "es": [
+  "Cuándo usar BranchShelf",
+  "¿Era mejor la primera respuesta?",
+  "Si el archivo incluye ambas, compáralas lado a lado.",
+  "¿Recuerdas el código pero no el chat?",
+  "Busca console.log en bloques de código, incluso en respuestas alternativas.",
+  "¿Quieres guardar un solo chat?",
+  "Descarga la versión elegida con tus preguntas en Markdown.",
+  "Ver ejemplo"
+ ],
+ "fr": [
+  "Quand utiliser BranchShelf ?",
+  "La première réponse était meilleure ?",
+  "Si les deux figurent dans l’archive, compare-les côte à côte.",
+  "Tu te souviens du code mais pas du chat ?",
+  "Cherche console.log dans les blocs de code, même dans les autres réponses.",
+  "Une seule discussion à garder ?",
+  "Télécharge la version choisie avec tes questions au format Markdown.",
+  "Voir un exemple"
+ ],
+ "it": [
+  "Quando usare BranchShelf",
+  "Era meglio la prima risposta?",
+  "Se le trovi entrambe nell’archivio, confrontale fianco a fianco.",
+  "Ricordi il codice ma non la chat?",
+  "Cerca console.log nei blocchi di codice, anche nelle risposte alternative.",
+  "Vuoi salvare una sola chat?",
+  "Scarica la versione scelta con le tue domande in Markdown.",
+  "Vedi esempio"
+ ],
+ "pt": [
+  "Quando usar o BranchShelf",
+  "A primeira resposta era melhor?",
+  "Se o arquivo inclui as duas, compare lado a lado.",
+  "Lembra do código, mas não da conversa?",
+  "Busque console.log nos blocos de código, inclusive nas respostas alternativas.",
+  "Quer salvar só uma conversa?",
+  "Baixe a versão escolhida com suas perguntas em Markdown.",
+  "Ver exemplo"
+ ],
+ "pl": [
+  "Kiedy przyda się BranchShelf?",
+  "Pierwsza odpowiedź była lepsza?",
+  "Jeśli obie są w archiwum, porównaj je obok siebie.",
+  "Pamiętasz kod, ale nie rozmowę?",
+  "Wyszukaj console.log w blokach kodu, także w innych wersjach odpowiedzi.",
+  "Chcesz zapisać jedną rozmowę?",
+  "Pobierz wybraną wersję z pytaniami jako plik Markdown.",
+  "Zobacz przykład"
+ ],
+ "tr": [
+  "BranchShelf ne zaman işe yarar?",
+  "İlk yanıt daha mı iyiydi?",
+  "İki yanıt da arşivdeyse yan yana karşılaştır.",
+  "Kodu hatırlıyor ama sohbeti bulamıyor musun?",
+  "Alternatif yanıtlar dahil tüm kod bloklarında console.log ara.",
+  "Tek bir sohbeti mi kaydetmek istiyorsun?",
+  "Seçtiğin sürümü sorularınla birlikte Markdown olarak indir.",
+  "Örneği gör"
+ ],
+ "ja": [
+  "BranchShelf が役立つ場面",
+  "最初の回答のほうがよかった？",
+  "両方の回答が残っていれば、並べて比較できます。",
+  "コードは覚えているけど会話が見つからない？",
+  "別の回答も含めてコードブロック内の console.log を検索できます。",
+  "会話を一つだけ保存したい？",
+  "選んだ回答と質問を Markdown で保存できます。",
+  "例を見る"
+ ],
+ "ko": [
+  "BranchShelf가 유용한 순간",
+  "첫 답변이 더 좋았나요?",
+  "두 답변이 모두 남아 있다면 나란히 비교하세요.",
+  "코드는 기억나는데 대화를 잊었나요?",
+  "다른 답변까지 포함해 코드 블록에서 console.log를 검색하세요.",
+  "대화 하나만 저장하고 싶나요?",
+  "선택한 버전을 질문과 함께 Markdown으로 저장하세요.",
+  "예시 보기"
+ ],
+ "zh": [
+  "什么时候用 BranchShelf？",
+  "第一版回答更好？",
+  "如果导出文件中保留了两版回答，就能并排比较。",
+  "记得代码却找不到对话？",
+  "在代码块中搜索 console.log，其他版本的回答也能找到。",
+  "只想保存一段对话？",
+  "将选中的版本和提问一起保存为 Markdown 文件。",
+  "查看示例"
+ ]
+};
+function showExample(i){
+ $('sample').click();
+ if(i===0)secondBranch='b';
+ if(i===1){$('code').checked=true;$('search').value='console.log'}
+ if(i===2)selectedBranch='b';
+ render();
+ if(i===2)$('modeLabel').textContent=guide[$('lang').value][7]+' · '+t[12]+' ↓';
+ $('view').focus?.({preventScroll:true});
+ $('reader').scrollIntoView?.({block:'start'});
+}
 let demoMode=false;
 function translate(){
  const lang=$('lang').value;
  t=locales[lang];
- const g=guide[lang];
+ const g=guide[lang],ex=scenarios[lang];
+ $('examples').hidden=!!chats.length;
+ $('when').textContent=ex[0];
+ $('cards').replaceChildren(...[0,1,2].map(i=>{
+  const button=element('button','');
+  button.append(element('strong',ex[1+i*2]),element('span',ex[2+i*2]),element('b',ex[7]+' →'));
+  button.onclick=()=>showExample(i);
+  return button;
+ }));
  if(demoMode){
   const c=chats[0];
   c.title=g[0];
