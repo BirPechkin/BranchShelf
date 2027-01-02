@@ -25,12 +25,31 @@ footer{margin-top:24px;display:flex;gap:20px;flex-wrap:wrap}footer a{color:inher
 #stats div{padding:12px 16px;border:1px solid #79988d66;border-radius:14px}
 #stats strong{display:block;font:normal 30px Georgia;margin:0}
 @media(max-width:680px){#stats:not(:empty){grid-template-columns:1fr 1fr}}
+#start{display:flex;flex-wrap:wrap;gap:12px;margin:26px 0 16px}
+#steps{display:flex;flex-wrap:wrap;gap:12px 36px;padding:0;list-style:none}
+#steps li{display:flex;gap:9px;align-items:center;font-weight:600}
+#steps b{background:#165949;color:white;border-radius:50%;width:26px;text-align:center;line-height:26px}
+#help{color:inherit;text-underline-offset:4px}
+#mode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:18px 0}
+#mode span{margin-right:auto;font-weight:600}
+#mode button,#reset{font-size:14px;padding:6px 12px}
+#reset{margin-bottom:14px}
+#status:empty{display:none}
+#stats{margin-top:14px}
+#stats strong{font-variant-numeric:tabular-nums}
+article nav{gap:8px;margin-bottom:12px}
+article nav select{min-width:0}
+article nav small{flex-basis:100%;text-transform:none;letter-spacing:normal;font:14px system-ui}
+.pair nav b{width:100%}
+section{margin:4vh 0}section p{max-width:60ch}
+@media(max-width:680px){#steps{display:grid}header strong{width:100%}#start button{width:100%}#stats strong{font-size:24px}#stats div{padding:10px}#mode{gap:8px}}
 </style>
 <header><strong>⑂ BranchShelf</strong><select id="lang"></select><button id="theme" aria-pressed="false">◐</button><button id="sample"></button><button class="primary" id="openFile"></button><input id="file" type="file" accept=".json,.zip" hidden></header>
 <p role="status" id="status"></p>
-<section id="intro"><small>BranchShelf / 0.4.0</small><h1 id="headline"></h1><p id="subtitle"></p><small id="local"></small></section>
+<section id="intro"><small>BranchShelf / 0.5.0</small><h1 id="headline"></h1><p id="subtitle"></p><ol id="steps"></ol><div id="start"><button class="primary" id="startFile"></button><button id="startDemo"></button></div><p><a id="help" href="https://help.openai.com/en/articles/7260999-exporting-your-chatgpt-history-and-data" target="_blank" rel="noopener noreferrer"></a></p><small id="local"></small></section>
+<div id="mode" hidden><span id="modeLabel"></span><button id="close"></button></div>
 <div id="stats"></div>
-<main hidden id="reader"><aside><input type="search" id="search"><label><input id="code" type="checkbox"> <span id="codeLabel"></span></label><div id="list"></div></aside><article id="view"></article></main>
+<main hidden id="reader"><aside><input type="search" id="search"><label><input id="code" type="checkbox"> <span id="codeLabel"></span></label><button id="reset" hidden></button><div id="list"></div></aside><article id="view"></article></main>
 <footer><a href="https://github.com/BirPechkin/BranchShelf" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a id="feedback" href="https://github.com/BirPechkin/BranchShelf/discussions/1" target="_blank" rel="noopener noreferrer"></a></footer>
 <script>
 'use strict';
@@ -223,17 +242,17 @@ const locales={
  "ru": [
   "ru",
   "Русский",
-  "Демо",
+  "Попробовать демо",
   "Открыть JSON",
-  "Найди прежние ответы.",
-  "Открой экспорт ChatGPT, сравни ответы и сохрани ветку в Markdown.",
+  "Сравни ответы ChatGPT.",
+  "Открой ZIP или JSON, найди нужную версию ответа и сохрани переписку в Markdown.",
   "Локально · Только текст",
   "Поиск по всем веткам",
   "Только код",
   "Сравнить",
-  "Ветка",
+  "Версия",
   "текущая",
-  "Скачать .md",
+  "Скачать в Markdown",
   "Ничего не найдено",
   "Пользователь",
   "Ассистент",
@@ -332,8 +351,8 @@ function summarize(all){
   for(const key of c.branches)for(const m of c.path(key)){
    if(seen.has(m))continue;
    seen.add(m);messages++;
-   if(split){for(const token of split.segment(m.body))if(token.isWordLike)words++}
-   else words+=(m.body.match(/\S+/g)||[]).length;
+   if(split&&/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}]/u.test(m.body)){for(const token of split.segment(m.body))if(token.isWordLike&&/[\p{L}\p{N}]/u.test(token.segment))words++}
+   else words+=(m.body.match(/[\p{L}\p{N}]+(?:[’'_-][\p{L}\p{N}]+)*/gu)||[]).length;
   }
  }
  return [all.length,messages,words,branches];
@@ -394,9 +413,198 @@ async function readZip(file){
  }
  return result;
 }
+const guide={
+ "en": [
+  "A rainy afternoon",
+  "Suggest a quiet afternoon activity.",
+  "Draw a map of your neighbourhood from memory.",
+  "Make tea and read a short story by the window.",
+  "Choose a ChatGPT export",
+  "Find a conversation",
+  "Compare replies",
+  "Sample chats",
+  "Close archive",
+  "Show all",
+  "Downloads include hidden shared messages.",
+  "Get your ChatGPT export"
+ ],
+ "ru": [
+  "Дождливый день",
+  "Чем спокойно заняться после обеда?",
+  "Нарисуй по памяти карту своего района.",
+  "Завари чай и почитай рассказ у окна.",
+  "Выбери архив ChatGPT",
+  "Найди диалог",
+  "Сравни ответы",
+  "Пример переписки",
+  "Закрыть архив",
+  "Показать всё",
+  "Скрытые общие сообщения тоже попадут в файл.",
+  "Где взять архив ChatGPT"
+ ],
+ "de": [
+  "Ein verregneter Nachmittag",
+  "Was kann ich heute Nachmittag in Ruhe machen?",
+  "Zeichne aus dem Gedächtnis eine Karte deines Viertels.",
+  "Koch dir Tee und lies am Fenster eine Kurzgeschichte.",
+  "ChatGPT-Export auswählen",
+  "Chat finden",
+  "Antworten vergleichen",
+  "Beispielchats",
+  "Archiv schließen",
+  "Alle anzeigen",
+  "Der Download enthält auch ausgeblendete gemeinsame Nachrichten.",
+  "ChatGPT-Daten exportieren"
+ ],
+ "es": [
+  "Una tarde de lluvia",
+  "¿Qué puedo hacer para pasar una tarde tranquila?",
+  "Dibuja de memoria un mapa de tu barrio.",
+  "Prepara un té y lee un cuento junto a la ventana.",
+  "Elige tu archivo de ChatGPT",
+  "Busca un chat",
+  "Compara respuestas",
+  "Chats de ejemplo",
+  "Cerrar archivo",
+  "Mostrar todo",
+  "La descarga incluye los mensajes comunes ocultos.",
+  "Cómo exportar tus datos de ChatGPT"
+ ],
+ "fr": [
+  "Un après-midi pluvieux",
+  "Que faire pour passer un après-midi tranquille ?",
+  "Dessine de mémoire un plan de ton quartier.",
+  "Prépare du thé et lis une nouvelle près de la fenêtre.",
+  "Choisir un export ChatGPT",
+  "Trouver une discussion",
+  "Comparer les réponses",
+  "Exemples de discussions",
+  "Fermer l’archive",
+  "Tout afficher",
+  "Le fichier inclut les messages communs masqués.",
+  "Exporter ses données ChatGPT"
+ ],
+ "it": [
+  "Un pomeriggio di pioggia",
+  "Come posso passare un pomeriggio tranquillo?",
+  "Disegna a memoria una mappa del tuo quartiere.",
+  "Prepara un tè e leggi un racconto vicino alla finestra.",
+  "Scegli un archivio ChatGPT",
+  "Trova una chat",
+  "Confronta le risposte",
+  "Chat di esempio",
+  "Chiudi archivio",
+  "Mostra tutto",
+  "Il file include i messaggi comuni nascosti.",
+  "Come esportare i dati di ChatGPT"
+ ],
+ "pt": [
+  "Uma tarde de chuva",
+  "Como passar uma tarde tranquila?",
+  "Desenhe de memória um mapa do seu bairro.",
+  "Prepare um chá e leia um conto junto à janela.",
+  "Escolha o arquivo do ChatGPT",
+  "Encontre uma conversa",
+  "Compare respostas",
+  "Conversas de exemplo",
+  "Fechar arquivo",
+  "Mostrar tudo",
+  "O arquivo inclui as mensagens comuns ocultas.",
+  "Como exportar os dados do ChatGPT"
+ ],
+ "pl": [
+  "Deszczowe popołudnie",
+  "Jak spokojnie spędzić popołudnie?",
+  "Narysuj z pamięci mapę swojej okolicy.",
+  "Zaparz herbatę i przeczytaj opowiadanie przy oknie.",
+  "Wybierz archiwum ChatGPT",
+  "Znajdź rozmowę",
+  "Porównaj odpowiedzi",
+  "Przykładowe rozmowy",
+  "Zamknij archiwum",
+  "Pokaż wszystko",
+  "Plik zawiera też ukryte wspólne wiadomości.",
+  "Jak wyeksportować dane z ChatGPT"
+ ],
+ "tr": [
+  "Yağmurlu bir öğleden sonra",
+  "Sakin bir öğleden sonra için ne önerirsin?",
+  "Mahallenin haritasını aklından çiz.",
+  "Çay demle ve pencere kenarında kısa bir öykü oku.",
+  "ChatGPT arşivini seç",
+  "Sohbet bul",
+  "Yanıtları karşılaştır",
+  "Örnek sohbetler",
+  "Arşivi kapat",
+  "Tümünü göster",
+  "İndirilen dosya gizlenen ortak mesajları da içerir.",
+  "ChatGPT verilerini dışa aktarma"
+ ],
+ "ja": [
+  "雨の午後",
+  "静かに午後を過ごすには？",
+  "記憶を頼りに近所の地図を描いてみましょう。",
+  "お茶を入れて窓辺で短編小説を読みましょう。",
+  "ChatGPTのエクスポートを選択",
+  "会話を検索",
+  "回答を比較",
+  "サンプルの会話",
+  "アーカイブを閉じる",
+  "すべて表示",
+  "非表示の共通メッセージも保存されます。",
+  "ChatGPTのデータを書き出す方法"
+ ],
+ "ko": [
+  "비 오는 오후",
+  "조용히 오후를 보내려면 뭘 할까?",
+  "기억을 더듬어 동네 지도를 그려 보세요.",
+  "차를 끓이고 창가에서 단편 소설을 읽어 보세요.",
+  "ChatGPT 내보내기 파일 선택",
+  "대화 찾기",
+  "답변 비교",
+  "예시 대화",
+  "파일 닫기",
+  "모두 보기",
+  "숨긴 공통 메시지도 파일에 포함됩니다.",
+  "ChatGPT 데이터 내보내기 방법"
+ ],
+ "zh": [
+  "下雨的午后",
+  "怎样度过一个安静的下午？",
+  "凭记忆画一张社区地图。",
+  "泡杯茶，在窗边读一篇短篇小说。",
+  "选择 ChatGPT 导出文件",
+  "查找对话",
+  "比较回答",
+  "示例对话",
+  "关闭文件",
+  "显示全部",
+  "下载的文件也包含已隐藏的共同消息。",
+  "如何导出 ChatGPT 数据"
+ ]
+};
+let demoMode=false;
 function translate(){
  const lang=$('lang').value;
  t=locales[lang];
+ const g=guide[lang];
+ if(demoMode){
+  const c=chats[0];
+  c.title=g[0];
+  const [prompt,first]=c.path('b');
+  prompt.body=g[1];first.body=g[2];c.path('c')[1].body=g[3];
+  totals=summarize(chats);
+ }
+ $('steps').replaceChildren(...g.slice(4,7).map((text,i)=>{
+  const li=element('li','');li.append(element('b',String(i+1)),text);return li;
+ }));
+ $('mode').hidden=!chats.length;
+ $('modeLabel').textContent=demoMode?g[7]+' · '+g[6]:g[5]+' → '+g[6];
+ $('close').textContent=g[8];$('reset').textContent=g[9];$('help').textContent=g[11]+' ↗';
+ $('startFile').textContent=g[4]+' · ZIP / JSON';
+ $('startDemo').textContent=t[2];
+ $('sample').hidden=!chats.length||demoMode;
+ $('openFile').hidden=!chats.length;
  document.documentElement.lang=lang;
  $('feedback').textContent=({en:'Give feedback',de:'Feedback geben',es:'Enviar comentarios',fr:'Donner votre avis',it:'Invia feedback',pt:'Enviar opinião',pl:'Prześlij opinię',tr:'Geri bildirim',ru:'Оставить отзыв',ja:'フィードバック',ko:'의견 보내기',zh:'反馈意见'})[lang]+' ↗';
  document.title='BranchShelf · '+t[4];
@@ -446,10 +654,10 @@ function parse(chat){
  return {title:String(chat.title||''),branches,path,current:chat.current_node};
 }
 let chats=[], ticket=0;
-function load(data){
+function load(data,sample=false){
  const parsed=(Array.isArray(data)?data:[data]).map(parse).filter(Boolean);
  if(!parsed.length)throw Error('No readable conversations');
- totals=summarize(parsed);chats=parsed;$('intro').hidden=true;$('reader').hidden=false;$('search').value='';
+ totals=summarize(parsed);demoMode=sample;chats=parsed;$('intro').hidden=true;$('reader').hidden=false;$('search').value='';
  $('code').checked=false;selectedChat=selectedBranch=secondBranch=null;translate();
 }
 let selectedChat,selectedBranch,secondBranch;
@@ -457,6 +665,7 @@ function render(){
  const q=$('search').value.trim().toLowerCase(),list=$('list'),view=$('view');
  list.replaceChildren();view.textContent=t[13];
  const only=$('code').checked;
+ $('reset').hidden=!q&&!only;
  let active;
  for(const c of chats){
   const title=c.title||t[20];
@@ -493,7 +702,9 @@ function render(){
     const caption={en:'Hide shared messages',de:'Gemeinsame Nachrichten ausblenden',es:'Ocultar mensajes comunes',fr:'Masquer les messages communs',it:'Nascondi messaggi comuni',pt:'Ocultar mensagens comuns',pl:'Ukryj wspólne wiadomości',tr:'Ortak mesajları gizle',ru:'Скрыть общие сообщения',ja:'共通のメッセージを隠す',ko:'공통 메시지 숨기기',zh:'隐藏共同消息'};
     label.append(toggle,' '+caption[$('lang').value]+' ('+shared+')');
     nav.append(label);
-    toggle.onchange=()=>panels.classList.toggle('trim',toggle.checked);
+    const note=element('small',guide[$('lang').value][10]);
+    note.hidden=true;nav.append(note);
+    toggle.onchange=()=>{panels.classList.toggle('trim',toggle.checked);note.hidden=!toggle.checked};
    }
    for(const k of [selectedBranch,secondBranch]){
     if(k==null)continue;
@@ -505,7 +716,7 @@ function render(){
      column.append(element('b',t[m.role==='user'?14:15],cls),element('p',m.body,m.role+cls));
     });
     save.onclick=()=>{
-     const md=['# '+title,...messages.map(m=>'## '+m.role+'\n\n'+m.body)].join('\n\n');
+     const md=['# '+title,...messages.map(m=>'## '+t[m.role==='user'?14:15]+'\n\n'+m.body)].join('\n\n');
      const a=element('a','');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));
      a.download='branch-'+(c.branches.indexOf(k)+1)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
     };
@@ -516,7 +727,19 @@ function render(){
  active?.click();
 }
 for(const [lang,row] of Object.entries(locales))$('lang').add(new Option(row[1],lang));
+const preferred=typeof navigator==='undefined'?'en':navigator.language?.split('-')[0];
+$('lang').value=Object.hasOwn(locales,preferred)?preferred:'en';
 $('lang').onchange=translate;
+$('startFile').onclick=()=>$('file').click();
+$('startDemo').onclick=()=>$('sample').click();
+$('reset').onclick=()=>{$('search').value='';$('code').checked=false;render()};
+$('close').onclick=()=>{
+ ticket++;chats=[];totals=[];demoMode=false;
+ selectedChat=selectedBranch=secondBranch=null;
+ $('search').value='';$('code').checked=false;
+ $('view').replaceChildren();$('list').replaceChildren();
+ $('intro').hidden=false;$('reader').hidden=true;translate();
+};
 $('theme').onclick=()=>$('theme').setAttribute('aria-pressed',String(document.body.classList.toggle('dark')));
 $('code').onchange=render;
 translate();
@@ -540,7 +763,7 @@ $('sample').onclick=()=>{
  load([{title:'A rainy afternoon',current_node:'c',mapping:{
  a:node(null,'user','Suggest a quiet afternoon activity.'),
  b:node('a','assistant','Draw a map of your neighbourhood from memory.'),
- c:node('a','assistant','Make tea and read a short story by the window.')}},{title:'JavaScript',current_node:'c',mapping:{a:node(null,'user','JavaScript · 2 + 2'),c:node('a','assistant','```js\nconst sum = 2 + 2;\nconsole.info(sum);\n```'),b:node('a','assistant','```js\nconsole.log(2 + 2);\n```')}}]);
+ c:node('a','assistant','Make tea and read a short story by the window.')}},{title:'JavaScript',current_node:'c',mapping:{a:node(null,'user','JavaScript · 2 + 2'),c:node('a','assistant','```js\nconst sum = 2 + 2;\nconsole.info(sum);\n```'),b:node('a','assistant','```js\nconsole.log(2 + 2);\n```')}}],true);
 };
 if(typeof location!=='undefined' && location.hash==='#demo'){
  $('sample').click();

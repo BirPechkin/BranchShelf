@@ -1,12 +1,16 @@
-# BranchShelf 0.4.0
+# BranchShelf 0.5.0
 
 Find an earlier reply after regenerating a ChatGPT answer. Search every readable branch in an exported conversation and save the path you want as Markdown.
 
 [**Open BranchShelf**](https://birpechkin.github.io/BranchShelf/) · [Compare sample replies](https://birpechkin.github.io/BranchShelf/#demo) · [Download for offline use](https://github.com/BirPechkin/BranchShelf/releases/latest/download/index.html) · [Send feedback](https://github.com/BirPechkin/BranchShelf/issues/new?template=feedback.md)
 
+## New in 0.5.0
+
+Choose an archive or try the sample from the start screen. The reader starts in a supported browser language and lets you switch at any time. The sample, navigation and Markdown speaker headings follow the selected language. Your imported titles and messages stay unchanged. Clear filters with **Show all** or return to the start screen with **Close archive**. Closing an archive leaves the original file and any saved downloads on disk.
+
 ## New in 0.4.0
 
-Open a ChatGPT ZIP directly or select a JSON file. The four counters cover the whole imported archive, even during a search. A prompt shared across several branches counts once. Two separate messages with identical text count twice. Word counts include code and use browser word segmentation when available, with a whitespace fallback.
+Open a ChatGPT ZIP directly or select a JSON file. The four counters cover the whole imported archive, even during a search. A prompt shared across several branches counts once. Two separate messages with identical text count twice. Word counts include code and use runs of letters and digits, with browser word segmentation for Chinese, Japanese and Thai when available.
 
 [Try the demo](https://birpechkin.github.io/BranchShelf/#demo). Two chats with four branches contain six visible messages. Hide the shared prompts or filter the results and the totals stay the same.
 
@@ -31,7 +35,7 @@ Choose **Compare** and check **Hide shared messages** to skip the common opening
 
 ## Features introduced in 0.2.0
 
-Choose English, Deutsch, Español, Français, Italiano, Português, Polski, Türkçe, Русский, 日本語, 한국어 or 简体中文. English is the default. Changing the interface language leaves your archive untouched. Use ◐ to toggle dark mode.
+Choose English, Deutsch, Español, Français, Italiano, Português, Polski, Türkçe, Русский, 日本語, 한국어 or 简体中文. English is the fallback. Changing the interface language leaves your archive untouched. Use ◐ to toggle dark mode.
 
 Choose **Compare** to open a second branch of the same chat, including a branch outside the search results. Each column has its own download button. On narrow screens the two paths stack vertically.
 
@@ -39,7 +43,7 @@ The **Code only** filter searches complete Markdown code blocks fenced by triple
 
 ## Find the missing answer in 30 seconds
 
-1. Open BranchShelf and click **Try demo**. The current reply suggests tea and a short story.
+1. Choose English and click **Try demo**. The current reply suggests tea and a short story.
 2. Search for `memory`. The same prompt now shows an earlier suggestion to draw a map.
 3. Clear the search to switch between both branches. Click **Save .md** to keep just the selected conversation path.
 

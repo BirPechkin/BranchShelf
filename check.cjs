@@ -36,6 +36,9 @@ assert.match(panels()[1].children.at(-1).textContent,/tea/);
 for(const option of $('lang').children){
  $('lang').value=option.value;$('lang').onchange();
  assert.ok($('headline').textContent);
+ assert.equal($('steps').children.length,3);
+ if(option.value!=='en')assert.notEqual($('view').children[0].textContent,'A rainy afternoon');
+ if(option.value==='ru')assert.match(body(),/карту/);
  assert.equal(panels().length,2);
 }
 assert.equal($('lang').children.length,12);
@@ -68,7 +71,9 @@ const invalidJson = $('file').onchange({target:{files:[{text:async()=>'{'}]}}).t
  assert.match(panels()[1].children.at(-1).textContent,/console.info/);
  console.log('Shared prefix and JavaScript comparison passed');
 }
-assert.deepEqual($('stats').children.map(card=>card.children[0].textContent),['2','6','37','4']);
+const counts=$('stats').children.map(card=>card.children[0].textContent);
+assert.deepEqual([counts[0],counts[1],counts[3]],['2','6','4']);
+assert.equal(counts[2],'39');
 ;(async()=>{
  await invalidJson;
  const before=$('stats').children;
