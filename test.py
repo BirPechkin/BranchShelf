@@ -7,6 +7,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     p.on("pageerror", lambda e: errors.append(e))
     p.goto(pathlib.Path("index.html").resolve().as_uri())
     p.select_option("#lang","en")
+    assert not p.locator("#mode").is_visible()
     p.click("#startDemo")
     assert "tea" in p.inner_text("article")
     p.select_option("article select:first-child", "b")
