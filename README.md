@@ -1,4 +1,4 @@
-# BranchShelf 0.2.0
+# BranchShelf 0.3.0
 
 Find an earlier reply after regenerating a ChatGPT answer. Search every readable branch in an exported conversation and save the path you want as Markdown.
 
@@ -19,7 +19,11 @@ The demo uses fictional data. For private chats, download the single HTML file a
 - [What to check before sharing a ChatGPT answer](https://birpechkin.github.io/BranchShelf/share.html)
 - [Rebuild a branched conversation in JavaScript](https://birpechkin.github.io/BranchShelf/branches.html)
 
-## New in 0.2.0
+## New in 0.3.0
+
+Choose **Compare** and check **Hide shared messages** to skip the common opening of two paths. The number in parentheses counts shared visible messages. BranchShelf compares message IDs, so independently written replies stay visible even when their text is identical. **Save .md** always includes the full readable path. Changing the comparison resets the checkbox.
+
+## Features introduced in 0.2.0
 
 Choose English, Deutsch, Español, Français, Italiano, Português, Polski, Türkçe, Русский, 日本語, 한국어 or 简体中文. English is the default. Changing the interface language leaves your archive untouched. Use ◐ to toggle dark mode.
 

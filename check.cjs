@@ -51,3 +51,20 @@ $('file').onchange({target:{files:[{text:async()=>'{'}]}}).then(()=>{
  assert.equal(panels().length,2);
  console.log('Demo link and invalid import recovery passed');
 });
+
+{
+ const nav=$('view').children[1], pair=$('view').children[2];
+ const [toggle,caption]=nav.children[2].children;
+ assert.equal(caption,' Hide shared messages (1)');
+ pair.classList={toggle(name,on){assert.equal(name,'trim');assert.equal(on,true)}};
+ toggle.checked=true;toggle.onchange();
+ for(const col of pair.children){
+  assert.match(col.children[2].className,/shared/);
+  assert.doesNotMatch(col.children[4].className,/shared/);
+ }
+ $('search').value='console.log';$('code').checked=true;$('search').oninput();
+ const other=$('view').children[1].children[1];
+ other.value='c';other.onchange();
+ assert.match(panels()[1].children.at(-1).textContent,/console.info/);
+ console.log('Shared prefix and JavaScript comparison passed');
+}

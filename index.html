@@ -20,10 +20,11 @@ body{overflow-wrap:anywhere}[hidden]{display:none}h2{margin-top:0}nav{margin-bot
 .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(max-width:850px){main,.pair{display:block}aside{max-height:230px;margin-bottom:18px}header{gap:7px}strong{width:100%}button,select{padding:9px}section{margin:4vh 0}article p{padding:14px}nav{gap:8px}.pair>div+div{border-top:2px solid #72988c;padding-top:12px}}
 footer{margin-top:24px;display:flex;gap:20px;flex-wrap:wrap}footer a{color:inherit;text-underline-offset:4px}
+.trim .shared{display:none}nav input[type=checkbox]{width:auto;margin:0}nav label{cursor:pointer;margin:0}
 </style>
 <header><strong>⑂ BranchShelf</strong><select id="lang"></select><button id="theme" aria-pressed="false">◐</button><button id="sample"></button><button class="primary" id="openFile"></button><input id="file" type="file" accept=".json" hidden></header>
 <p role="status" id="status"></p>
-<section id="intro"><small>BranchShelf / 0.2.0</small><h1 id="headline"></h1><p id="subtitle"></p><small id="local"></small></section>
+<section id="intro"><small>BranchShelf / 0.3.0</small><h1 id="headline"></h1><p id="subtitle"></p><small id="local"></small></section>
 <main hidden id="reader"><aside><input type="search" id="search"><label><input id="code" type="checkbox"> <span id="codeLabel"></span></label><div id="list"></div></aside><article id="view"></article></main>
 <footer><a href="https://github.com/BirPechkin/BranchShelf" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a id="feedback" href="https://github.com/BirPechkin/BranchShelf/discussions/1" target="_blank" rel="noopener noreferrer"></a></footer>
 <script>
@@ -391,12 +392,27 @@ function render(){
    nav.append(first);if(c.branches.length>1)nav.append(second);
    view.replaceChildren(element('h2',title),nav,panels);
    panels.className=secondBranch?'pair':'';
+   const left=c.path(selectedBranch),right=secondBranch?c.path(secondBranch):[];
+   let shared=0;
+   while(shared<left.length && left[shared]===right[shared])shared++;
+   if(shared && shared<Math.min(left.length,right.length)){
+    const label=element('label','');
+    const toggle=element('input','');
+    toggle.type='checkbox';
+    const caption={en:'Hide shared messages',de:'Gemeinsame Nachrichten ausblenden',es:'Ocultar mensajes comunes',fr:'Masquer les messages communs',it:'Nascondi messaggi comuni',pt:'Ocultar mensagens comuns',pl:'Ukryj wspólne wiadomości',tr:'Ortak mesajları gizle',ru:'Скрыть общие сообщения',ja:'共通のメッセージを隠す',ko:'공통 메시지 숨기기',zh:'隐藏共同消息'};
+    label.append(toggle,' '+caption[$('lang').value]+' ('+shared+')');
+    nav.append(label);
+    toggle.onchange=()=>panels.classList.toggle('trim',toggle.checked);
+   }
    for(const k of [selectedBranch,secondBranch]){
     if(k==null)continue;
     const column=element('div',''),bar=element('nav',''),save=element('button',t[12],'primary');
     bar.append(element('b',label(k)),save);column.append(bar);panels.append(column);
-    const messages=c.path(k);
-    for(const m of messages)column.append(element('b',t[m.role==='user'?14:15]),element('p',m.body,m.role));
+    const messages=k===selectedBranch?left:right;
+    messages.forEach((m,i)=>{
+     const cls=i<shared?' shared':'';
+     column.append(element('b',t[m.role==='user'?14:15],cls),element('p',m.body,m.role+cls));
+    });
     save.onclick=()=>{
      const md=['# '+title,...messages.map(m=>'## '+m.role+'\n\n'+m.body)].join('\n\n');
      const a=element('a','');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));
@@ -427,7 +443,7 @@ $('sample').onclick=()=>{
  load([{title:'A rainy afternoon',current_node:'c',mapping:{
  a:node(null,'user','Suggest a quiet afternoon activity.'),
  b:node('a','assistant','Draw a map of your neighbourhood from memory.'),
- c:node('a','assistant','Make tea and read a short story by the window.')}},{title:'JavaScript',current_node:'b',mapping:{a:node(null,'user','JavaScript · 2 + 2'),b:node('a','assistant','```js\nconsole.log(2 + 2);\n```')}}]);
+ c:node('a','assistant','Make tea and read a short story by the window.')}},{title:'JavaScript',current_node:'c',mapping:{a:node(null,'user','JavaScript · 2 + 2'),c:node('a','assistant','```js\nconst sum = 2 + 2;\nconsole.info(sum);\n```'),b:node('a','assistant','```js\nconsole.log(2 + 2);\n```')}}]);
 };
 if(typeof location!=='undefined' && location.hash==='#demo'){
  $('sample').click();

@@ -24,6 +24,23 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as tmp:
     p.wait_for_function("document.querySelector('article p').textContent === '<img>'")
     assert not p.locator("img").count()
     assert not p.evaluate("parse({mapping:{a:{parent:'a'}}})")
+    p.goto(pathlib.Path("index.html").resolve().as_uri()+"?test#demo")
+    toggle=p.locator("article input[type=checkbox]")
+    toggle.check()
+    assert p.locator("article p:visible").count()==2
+    with p.expect_download() as whole:
+        p.locator("article button").first.click()
+    assert "Suggest a quiet" in pathlib.Path(whole.value.path()).read_text()
+    p.fill("#search","console.log")
+    p.check("#code")
+    p.select_option("article select:nth-of-type(2)", "c")
+    toggle.check()
+    assert "console.info" in p.inner_text("article")
+    assert p.locator("article p:visible").count()==2
+    for lang in p.locator("#lang option").evaluate_all("els=>els.map(e=>e.value)"):
+        p.select_option("#lang",lang)
+        assert "undefined" not in p.inner_text("article")
+        toggle.check()
     assert not errors, errors
     browser.close()
     print("Browser checks passed")
