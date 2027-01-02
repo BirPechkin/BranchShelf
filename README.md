@@ -4,6 +4,16 @@ Find an earlier reply after regenerating a ChatGPT answer. Search every readable
 
 [**Open BranchShelf**](https://birpechkin.github.io/BranchShelf/) · [Compare sample replies](https://birpechkin.github.io/BranchShelf/#demo) · [Download for offline use](https://github.com/BirPechkin/BranchShelf/releases/latest/download/index.html) · [Send feedback](https://github.com/BirPechkin/BranchShelf/issues/new?template=feedback.md)
 
+## Recover code from an earlier reply
+
+You regenerate a debugging answer and the logging code you tried disappears from view. If the export still contains the original reply, you can recover it locally.
+
+1. [Open the demo](https://birpechkin.github.io/BranchShelf/#demo), enable **Code only** and search for `console.log`.
+2. Choose **Compare** to see how the two answers differ and which prompts led to each one.
+3. Click **Save .md** under the version you want. Check the saved conversation for secrets before attaching it to a bug report.
+
+The demo uses fictional data. For private chats, download the single HTML file and open it offline.
+
 ## Guides
 
 - [What to check before sharing a ChatGPT answer](https://birpechkin.github.io/BranchShelf/share.html)
@@ -15,7 +25,7 @@ Choose English, Deutsch, Español, Français, Italiano, Português, Polski, Tür
 
 Choose **Compare** to open a second branch of the same chat, including a branch outside the search results. Each column has its own download button. On narrow screens the two paths stack vertically.
 
-Try **Code only** with `console.log` in the demo. This filter searches complete Markdown code blocks fenced by triple backticks at the start of a line. Results include the surrounding conversation. Inline code and indented fences are excluded.
+The **Code only** filter searches complete Markdown code blocks fenced by triple backticks at the start of a line. Results include the surrounding conversation. Inline code and indented fences are excluded.
 
 ## Find the missing answer in 30 seconds
 
@@ -47,6 +57,6 @@ Maintained by [BirPechkin](https://github.com/BirPechkin). [Report a bug](https:
 
 Run node check.cjs for logic checks. For browser tests install Python Playwright, run playwright install chromium and then python test.py from this directory. Report issues with browser version, steps, expected behavior and a small fictional sample. Never attach personal archives.
 
-Version 0.1.0 introduces offline import, branch selection, search and Markdown download. Next priorities are testing more export formats and improving large archive handling.
+See the [release history](https://github.com/BirPechkin/BranchShelf/releases) for previous versions. The next priorities are testing more export formats and improving large archive handling.
 
 Apache-2.0. Independent community project.
