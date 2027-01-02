@@ -1,8 +1,14 @@
-# BranchShelf 0.3.0
+# BranchShelf 0.4.0
 
 Find an earlier reply after regenerating a ChatGPT answer. Search every readable branch in an exported conversation and save the path you want as Markdown.
 
 [**Open BranchShelf**](https://birpechkin.github.io/BranchShelf/) · [Compare sample replies](https://birpechkin.github.io/BranchShelf/#demo) · [Download for offline use](https://github.com/BirPechkin/BranchShelf/releases/latest/download/index.html) · [Send feedback](https://github.com/BirPechkin/BranchShelf/issues/new?template=feedback.md)
+
+## New in 0.4.0
+
+Open a ChatGPT ZIP directly or select a JSON file. The four counters cover the whole imported archive, even during a search. A prompt shared across several branches counts once. Two separate messages with identical text count twice. Word counts include code and use browser word segmentation when available, with a whitespace fallback.
+
+[Try the demo](https://birpechkin.github.io/BranchShelf/#demo). Two chats with four branches contain six visible messages. Hide the shared prompts or filter the results and the totals stay the same.
 
 ## Recover code from an earlier reply
 
@@ -45,7 +51,9 @@ Screenshots from version 0.1.0
 
 ## Read your own archive
 
-For offline use, download the HTML file above and open it in your browser. Select **Open JSON** and choose one conversations JSON file from your unzipped ChatGPT export. The reader processes the file in browser memory. Close the tab to clear the view.
+For offline use, download the HTML file above and open it in your browser. Select **Open ZIP / JSON** and choose your export ZIP or an extracted conversation JSON file. The reader processes the file in browser memory. Close the tab to clear the view.
+
+ZIP import reads conversations.json and numbered parts such as conversations-001.json inside folders, skipping unrelated files. Supports standard ZIP with stored or deflated entries, up to 256 matching files and 64 MiB total uncompressed conversation JSON. Encrypted archives and ZIP64 are unsupported. Deflate needs a browser with DecompressionStream deflate-raw support. If import fails, extract the archive and select one JSON file at a time. Failed imports leave the previous view intact.
 
 ## Scope and privacy
 
@@ -59,7 +67,7 @@ Review downloaded Markdown before sharing or rendering it. It keeps original tex
 
 Maintained by [BirPechkin](https://github.com/BirPechkin). [Report a bug](https://github.com/BirPechkin/BranchShelf/issues/new?template=feedback.md) or suggest an improvement. If you have an export that fails, share only the structure with invented text.
 
-Run node check.cjs for logic checks. For browser tests install Python Playwright, run playwright install chromium and then python test.py from this directory. Report issues with browser version, steps, expected behavior and a small fictional sample. Never attach personal archives.
+Run `node check.cjs` and `python zip-test.py` for logic and ZIP checks (Node 24 and Python 3). For browser tests install Python Playwright, run playwright install chromium and then python test.py from this directory. Report issues with browser version, steps, expected behavior and a small fictional sample. Never attach personal archives.
 
 See the [release history](https://github.com/BirPechkin/BranchShelf/releases) for previous versions. The next priorities are testing more export formats and improving large archive handling.
 

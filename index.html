@@ -21,10 +21,15 @@ body{overflow-wrap:anywhere}[hidden]{display:none}h2{margin-top:0}nav{margin-bot
 @media(max-width:850px){main,.pair{display:block}aside{max-height:230px;margin-bottom:18px}header{gap:7px}strong{width:100%}button,select{padding:9px}section{margin:4vh 0}article p{padding:14px}nav{gap:8px}.pair>div+div{border-top:2px solid #72988c;padding-top:12px}}
 footer{margin-top:24px;display:flex;gap:20px;flex-wrap:wrap}footer a{color:inherit;text-underline-offset:4px}
 .trim .shared{display:none}nav input[type=checkbox]{width:auto;margin:0}nav label{cursor:pointer;margin:0}
+#stats:not(:empty){display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:24px}
+#stats div{padding:12px 16px;border:1px solid #79988d66;border-radius:14px}
+#stats strong{display:block;font:normal 30px Georgia;margin:0}
+@media(max-width:680px){#stats:not(:empty){grid-template-columns:1fr 1fr}}
 </style>
-<header><strong>⑂ BranchShelf</strong><select id="lang"></select><button id="theme" aria-pressed="false">◐</button><button id="sample"></button><button class="primary" id="openFile"></button><input id="file" type="file" accept=".json" hidden></header>
+<header><strong>⑂ BranchShelf</strong><select id="lang"></select><button id="theme" aria-pressed="false">◐</button><button id="sample"></button><button class="primary" id="openFile"></button><input id="file" type="file" accept=".json,.zip" hidden></header>
 <p role="status" id="status"></p>
-<section id="intro"><small>BranchShelf / 0.3.0</small><h1 id="headline"></h1><p id="subtitle"></p><small id="local"></small></section>
+<section id="intro"><small>BranchShelf / 0.4.0</small><h1 id="headline"></h1><p id="subtitle"></p><small id="local"></small></section>
+<div id="stats"></div>
 <main hidden id="reader"><aside><input type="search" id="search"><label><input id="code" type="checkbox"> <span id="codeLabel"></span></label><div id="list"></div></aside><article id="view"></article></main>
 <footer><a href="https://github.com/BirPechkin/BranchShelf" target="_blank" rel="noopener noreferrer">GitHub ↗</a><a id="feedback" href="https://github.com/BirPechkin/BranchShelf/discussions/1" target="_blank" rel="noopener noreferrer"></a></footer>
 <script>
@@ -309,6 +314,86 @@ const locales={
  ]
 };
 let t=locales.en;
+const labels={
+ en:['Chats','Messages','Words','Branches'],de:['Chats','Nachrichten','Wörter','Zweige'],
+ es:['Chats','Mensajes','Palabras','Ramas'],fr:['Discussions','Messages','Mots','Branches'],
+ it:['Chat','Messaggi','Parole','Rami'],pt:['Conversas','Mensagens','Palavras','Ramos'],
+ pl:['Rozmowy','Wiadomości','Słowa','Gałęzie'],tr:['Sohbetler','Mesajlar','Kelimeler','Dallar'],
+ ru:['Диалоги','Сообщения','Слова','Ветки'],ja:['チャット','メッセージ','単語','分岐'],
+ ko:['채팅','메시지','단어','분기'],zh:['对话','消息','词数','分支']
+};
+let totals=[];
+function summarize(all){
+ let messages=0,words=0,branches=0;
+ const split=typeof Intl.Segmenter==='function'?new Intl.Segmenter('en',{granularity:'word'}):null;
+ for(const c of all){
+  branches+=c.branches.length;
+  const seen=new Set();
+  for(const key of c.branches)for(const m of c.path(key)){
+   if(seen.has(m))continue;
+   seen.add(m);messages++;
+   if(split){for(const token of split.segment(m.body))if(token.isWordLike)words++}
+   else words+=(m.body.match(/\S+/g)||[]).length;
+  }
+ }
+ return [all.length,messages,words,branches];
+}
+const crcTable=Uint32Array.from({length:256},(_,x)=>{
+ for(let i=0;i<8;i++)x=(x>>>1)^((x&1)?0xedb88320:0);
+ return x;
+});
+async function readZip(file){
+ // Read the directory first so unrelated media never needs to be inflated.
+ function ensure(ok){if(!ok)throw Error('Unsupported or damaged ZIP')}
+ async function read(pos,len){
+  ensure(pos>=0&&pos+len<=file.size);
+  return new DataView(await file.slice(pos,pos+len).arrayBuffer());
+ }
+ const tail=await read(Math.max(0,file.size-65557),Math.min(file.size,65557));
+ let end=tail.byteLength-22;
+ while(end>=0&&(tail.getUint32(end,true)!==0x06054b50||end+22+tail.getUint16(end+20,true)!==tail.byteLength))end--;
+ ensure(end>=0&&tail.getUint32(end+4,true)===0);
+ const count=tail.getUint16(end+10,true),size=tail.getUint32(end+12,true),offset=tail.getUint32(end+16,true);
+ ensure(count<65535&&size<=16*1024*1024&&offset+size<=file.size-tail.byteLength+end);
+ const dir=await read(offset,size), decoder=new TextDecoder('utf-8',{fatal:true});
+ let p=0,budget=64*1024*1024;
+ const files=[];
+ for(let i=0;i<count;i++){
+  ensure(dir.getUint32(p,true)===0x02014b50);
+  const n=dir.getUint16(p+28,true),name=new TextDecoder().decode(new Uint8Array(dir.buffer,p+46,n));
+  if(/(^|\/)conversations(?:[-_]\d+)?\.json$/i.test(name)){
+   const method=dir.getUint16(p+10,true),bytes=dir.getUint32(p+24,true),packed=dir.getUint32(p+20,true);
+   budget-=bytes;
+   ensure(budget>=0&&packed<=68*1024*1024&&files.length<256&&!(dir.getUint16(p+8,true)&1)&&(method===0||method===8));
+   files.push({method,bytes,packed,crc:dir.getUint32(p+16,true),start:dir.getUint32(p+42,true)});
+  }
+  p+=46+n+dir.getUint16(p+30,true)+dir.getUint16(p+32,true);
+  ensure(p<=size);
+ }
+ ensure(files.length);
+ const result=[];
+ for(const {method,bytes,packed,crc,start} of files){
+  const h=await read(start,30);
+  ensure(h.getUint32(0,true)===0x04034b50&&h.getUint16(8,true)===method);
+  const pos=start+30+h.getUint16(26,true)+h.getUint16(28,true);
+  ensure(pos+packed<=offset);
+  let stream=file.slice(pos,pos+packed).stream();
+  if(method===8)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'));
+  const reader=stream.getReader(),out=new Uint8Array(bytes);
+  let used=0,sum=-1;
+  for(;;){
+   const {done,value}=await reader.read();
+   if(done)break;
+   if(used+value.length>bytes){await reader.cancel();throw Error('ZIP size mismatch')}
+   out.set(value,used);used+=value.length;
+   for(const b of value)sum=crcTable[(sum^b)&255]^(sum>>>8);
+  }
+  ensure(used===bytes&&((~sum)>>>0)===crc);
+  const data=JSON.parse(decoder.decode(out));
+  for(const chat of Array.isArray(data)?data:[data])result.push(chat);
+ }
+ return result;
+}
 function translate(){
  const lang=$('lang').value;
  t=locales[lang];
@@ -319,6 +404,12 @@ function translate(){
  for(const [id,index] of Object.entries({lang:19,theme:18,search:7}))$(id).setAttribute('aria-label',t[index]);
  $('theme').title=t[18];$('search').placeholder=t[7];
  $('status').textContent=chats.length?t[17]+' · '+chats.length+' / '+t[6]:'';
+ $('openFile').textContent=t[3].replace('JSON','ZIP / JSON');
+ $('stats').replaceChildren(...totals.map((v,i)=>{
+  const card=element('div','');
+  card.append(element('strong',v.toLocaleString(lang)),element('span',labels[lang][i]));
+  return card;
+ }));
  if(chats.length)render();
 }
 function codeMatches(body,q){
@@ -358,7 +449,7 @@ let chats=[], ticket=0;
 function load(data){
  const parsed=(Array.isArray(data)?data:[data]).map(parse).filter(Boolean);
  if(!parsed.length)throw Error('No readable conversations');
- chats=parsed;$('intro').hidden=true;$('reader').hidden=false;$('search').value='';
+ totals=summarize(parsed);chats=parsed;$('intro').hidden=true;$('reader').hidden=false;$('search').value='';
  $('code').checked=false;selectedChat=selectedBranch=secondBranch=null;translate();
 }
 let selectedChat,selectedBranch,secondBranch;
@@ -434,8 +525,14 @@ $('openFile').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  const request=++ticket;e.target.value='';
- try{const s=await f.text();if(request===ticket)load(JSON.parse(s));}
- catch{if(request===ticket)$('status').textContent=t[16];}
+ const zip=/\.zip$/i.test(f.name);
+ $('status').textContent='…';
+ try{
+  const data=zip?await readZip(f):JSON.parse(await f.text());
+  if(request===ticket)load(data);
+ }catch{
+  if(request===ticket)$('status').textContent=zip?t[16].replace('JSON','ZIP')+' · conversations.json · ≤ 64 MiB':t[16];
+ }
 };
 $('sample').onclick=()=>{
  ticket++;

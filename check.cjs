@@ -46,7 +46,7 @@ console.log('12 locales, comparison and fenced code search passed');
 elements.clear();
 new Function('document','Option','location',script)(document,Option,{hash:'#demo'});
 assert.equal(panels().length,2);
-$('file').onchange({target:{files:[{text:async()=>'{'}]}}).then(()=>{
+const invalidJson = $('file').onchange({target:{files:[{text:async()=>'{'}]}}).then(()=>{
  assert.equal($('status').textContent,'Cannot read this JSON');
  assert.equal(panels().length,2);
  console.log('Demo link and invalid import recovery passed');
@@ -68,3 +68,12 @@ $('file').onchange({target:{files:[{text:async()=>'{'}]}}).then(()=>{
  assert.match(panels()[1].children.at(-1).textContent,/console.info/);
  console.log('Shared prefix and JavaScript comparison passed');
 }
+assert.deepEqual($('stats').children.map(card=>card.children[0].textContent),['2','6','37','4']);
+;(async()=>{
+ await invalidJson;
+ const before=$('stats').children;
+ await $('file').onchange({target:{files:[new File(['bad'],'invalid.zip')]}});
+ assert.equal($('stats').children,before);
+ assert.match($('status').textContent,/ZIP/);
+ console.log('Invalid ZIP preserves previous totals');
+})();
